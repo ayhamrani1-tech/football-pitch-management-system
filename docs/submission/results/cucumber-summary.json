@@ -1,0 +1,930 @@
+{
+ "FR-01": [
+  {
+   "name": "Visitor registers with valid details",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Registration is refused when the email is already registered",
+   "keyword": "Scenario",
+   "line": 22,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Registration is refused for a malformed email address",
+   "keyword": "Scenario",
+   "line": 31,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Registration is refused when the password has no digit",
+   "keyword": "Scenario",
+   "line": 41,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Registration is refused when the confirmation does not match",
+   "keyword": "Scenario",
+   "line": 50,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The new customer can log in immediately after registering",
+   "keyword": "Scenario",
+   "line": 60,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-02": [
+  {
+   "name": "Customer logs in with correct credentials",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Login with a wrong password is rejected with a generic message",
+   "keyword": "Scenario",
+   "line": 17,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Login with blank credentials is rejected",
+   "keyword": "Scenario",
+   "line": 22,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The account is locked after five failed attempts",
+   "keyword": "Scenario",
+   "line": 27,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A token can no longer be used after logout",
+   "keyword": "Scenario",
+   "line": 33,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-03": [
+  {
+   "name": "Customer views the profile with booking statistics",
+   "keyword": "Scenario",
+   "line": 10,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Profile cannot be viewed without logging in",
+   "keyword": "Scenario",
+   "line": 17,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Customer updates the profile with valid details",
+   "keyword": "Scenario",
+   "line": 23,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A date of birth in the future is rejected",
+   "keyword": "Scenario",
+   "line": 34,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Customer changes the password and logs in with the new one",
+   "keyword": "Scenario",
+   "line": 43,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Password change is refused when the current password is wrong",
+   "keyword": "Scenario",
+   "line": 53,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-04": [
+  {
+   "name": "Visitor sees every active pitch",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Inactive pitches are hidden from customers",
+   "keyword": "Scenario",
+   "line": 18,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A pitch deactivated by the administrator disappears from the list",
+   "keyword": "Scenario",
+   "line": 22,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Only pitches with free slots are listed for a chosen date",
+   "keyword": "Scenario",
+   "line": 32,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "No pitch is offered for a date in the past",
+   "keyword": "Scenario",
+   "line": 37,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-05": [
+  {
+   "name": "Search by part of the pitch name",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Filter by pitch size",
+   "keyword": "Scenario",
+   "line": 17,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Combine size, surface and maximum price filters",
+   "keyword": "Scenario",
+   "line": 22,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Only pitches free at the requested time are returned",
+   "keyword": "Scenario",
+   "line": 27,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A minimum price above the maximum price is rejected",
+   "keyword": "Scenario",
+   "line": 32,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "An unknown size value is rejected",
+   "keyword": "Scenario",
+   "line": 38,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-06": [
+  {
+   "name": "Visitor opens the details of an active pitch",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Requesting a pitch that does not exist",
+   "keyword": "Scenario",
+   "line": 20,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "An inactive pitch is not shown to the public",
+   "keyword": "Scenario",
+   "line": 25,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The administrator can still open an inactive pitch",
+   "keyword": "Scenario",
+   "line": 30,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-07": [
+  {
+   "name": "Every slot of an empty day is available",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Slots covered by an existing booking are shown as booked",
+   "keyword": "Scenario",
+   "line": 18,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Slots during maintenance are shown as blocked",
+   "keyword": "Scenario",
+   "line": 24,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Slots that already started today are shown as past",
+   "keyword": "Scenario",
+   "line": 29,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A day on which the facility is closed has no slots",
+   "keyword": "Scenario",
+   "line": 34,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-08": [
+  {
+   "name": "Customer reserves a free slot",
+   "keyword": "Scenario",
+   "line": 10,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Booking is confirmed immediately when auto-confirm is enabled",
+   "keyword": "Scenario",
+   "line": 19,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A visitor who is not logged in cannot reserve",
+   "keyword": "Scenario",
+   "line": 30,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Staff accounts cannot create customer reservations",
+   "keyword": "Scenario",
+   "line": 36,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "An inactive pitch cannot be reserved",
+   "keyword": "Scenario",
+   "line": 42,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A duration that is not a multiple of 30 minutes is rejected",
+   "keyword": "Scenario",
+   "line": 48,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A reservation outside the pitch opening hours is rejected",
+   "keyword": "Scenario",
+   "line": 54,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A reservation beyond the 30-day booking horizon is rejected",
+   "keyword": "Scenario",
+   "line": 60,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-09": [
+  {
+   "name": "Price quote applies the pitch rate and the matching pricing rules",
+   "keyword": "Scenario Outline",
+   "line": 11,
+   "executions": 6,
+   "passed": 6,
+   "failed": 0
+  },
+  {
+   "name": "The created booking stores the same price as the quote",
+   "keyword": "Scenario",
+   "line": 26,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A quote for a duration that is not allowed is rejected",
+   "keyword": "Scenario",
+   "line": 32,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A pricing rule added by the administrator changes the quote",
+   "keyword": "Scenario",
+   "line": 37,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-10": [
+  {
+   "name": "The identical slot cannot be booked again",
+   "keyword": "Scenario",
+   "line": 12,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A booking that partially overlaps is rejected",
+   "keyword": "Scenario",
+   "line": 18,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A booking that starts exactly when the other ends is accepted",
+   "keyword": "Scenario",
+   "line": 24,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The same time on a different pitch is accepted",
+   "keyword": "Scenario",
+   "line": 29,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A slot during maintenance cannot be booked",
+   "keyword": "Scenario",
+   "line": 34,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Simultaneous requests for the same slot produce exactly one reservation",
+   "keyword": "Scenario",
+   "line": 40,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-11": [
+  {
+   "name": "Customer sees all bookings",
+   "keyword": "Scenario",
+   "line": 14,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Customer filters the history",
+   "keyword": "Scenario Outline",
+   "line": 19,
+   "executions": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  {
+   "name": "Another customer's booking is not revealed",
+   "keyword": "Scenario",
+   "line": 31,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "An unknown history filter is rejected",
+   "keyword": "Scenario",
+   "line": 38,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-12": [
+  {
+   "name": "Customer cancels a pending booking before the deadline",
+   "keyword": "Scenario",
+   "line": 10,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Customer cancels a confirmed booking before the deadline",
+   "keyword": "Scenario",
+   "line": 17,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Cancellation is refused less than 24 hours before the start",
+   "keyword": "Scenario",
+   "line": 25,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A booking cannot be cancelled twice",
+   "keyword": "Scenario",
+   "line": 32,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A customer cannot cancel someone else's booking",
+   "keyword": "Scenario",
+   "line": 40,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The cancelled slot becomes available again",
+   "keyword": "Scenario",
+   "line": 47,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-13": [
+  {
+   "name": "Customer sees the welcome and announcement notifications",
+   "keyword": "Scenario",
+   "line": 10,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Creating a booking notifies the customer",
+   "keyword": "Scenario",
+   "line": 17,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Confirming a booking notifies the customer",
+   "keyword": "Scenario",
+   "line": 21,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Customer marks every notification as read",
+   "keyword": "Scenario",
+   "line": 26,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The administrator sends an announcement to all customers",
+   "keyword": "Scenario",
+   "line": 37,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-14": [
+  {
+   "name": "The administrator opens the dashboard",
+   "keyword": "Scenario",
+   "line": 10,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A customer cannot open the administration portal",
+   "keyword": "Scenario",
+   "line": 16,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A visitor without a token is asked to authenticate",
+   "keyword": "Scenario",
+   "line": 22,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "An employee without the manage-bookings permission cannot confirm a booking",
+   "keyword": "Scenario",
+   "line": 28,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "An employee cannot use administrator-only functions",
+   "keyword": "Scenario",
+   "line": 35,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A new employee gets exactly the permissions granted by the administrator",
+   "keyword": "Scenario",
+   "line": 40,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-15": [
+  {
+   "name": "The administrator adds a new pitch",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A pitch name must be unique",
+   "keyword": "Scenario",
+   "line": 22,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The administrator changes the hourly price",
+   "keyword": "Scenario",
+   "line": 33,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A deactivated pitch can no longer be booked",
+   "keyword": "Scenario",
+   "line": 43,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A pitch with upcoming bookings cannot be deleted",
+   "keyword": "Scenario",
+   "line": 55,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A new pitch without bookings can be deleted",
+   "keyword": "Scenario",
+   "line": 61,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-16": [
+  {
+   "name": "Staff confirm a pending booking and the customer is informed",
+   "keyword": "Scenario",
+   "line": 12,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Staff reject a pending booking with a reason",
+   "keyword": "Scenario",
+   "line": 18,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A rejection without a reason is refused",
+   "keyword": "Scenario",
+   "line": 27,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A booking that has not started cannot be completed",
+   "keyword": "Scenario",
+   "line": 33,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Staff reschedule a booking to a free slot and the price is recalculated",
+   "keyword": "Scenario",
+   "line": 39,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Staff search bookings by reference",
+   "keyword": "Scenario",
+   "line": 48,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-17": [
+  {
+   "name": "The administrator views the weekly working hours",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "New opening hours apply to new bookings",
+   "keyword": "Scenario",
+   "line": 16,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Closing time before opening time is rejected",
+   "keyword": "Scenario",
+   "line": 27,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The weekly calendar shows bookings and maintenance periods",
+   "keyword": "Scenario",
+   "line": 35,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A calendar range longer than 62 days is rejected",
+   "keyword": "Scenario",
+   "line": 43,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "An employee without the manage-schedule permission cannot change the hours",
+   "keyword": "Scenario",
+   "line": 48,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-18": [
+  {
+   "name": "Staff block a free period for maintenance",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A block that overlaps an active booking is refused by default",
+   "keyword": "Scenario",
+   "line": 24,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Overlapping bookings are cancelled and the customer is notified on request",
+   "keyword": "Scenario",
+   "line": 34,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A facility-wide holiday blocks every pitch",
+   "keyword": "Scenario",
+   "line": 45,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A block that ends before it starts is rejected",
+   "keyword": "Scenario",
+   "line": 56,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "Removing a maintenance period makes the slots bookable again",
+   "keyword": "Scenario",
+   "line": 65,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-19": [
+  {
+   "name": "A staff member records a cash payment",
+   "keyword": "Scenario",
+   "line": 11,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A payment cannot be confirmed twice",
+   "keyword": "Scenario",
+   "line": 21,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The customer reports a bank transfer for verification",
+   "keyword": "Scenario",
+   "line": 31,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A customer cannot mark a payment as paid",
+   "keyword": "Scenario",
+   "line": 41,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A paid booking that staff cancel can be refunded",
+   "keyword": "Scenario",
+   "line": 50,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A payment of an active booking cannot be refunded",
+   "keyword": "Scenario",
+   "line": 64,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ],
+ "FR-20": [
+  {
+   "name": "The manager views a daily report for one week",
+   "keyword": "Scenario",
+   "line": 14,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "The report can be grouped by month",
+   "keyword": "Scenario",
+   "line": 24,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A period whose end is before its start is rejected",
+   "keyword": "Scenario",
+   "line": 31,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "A period longer than 366 days is rejected",
+   "keyword": "Scenario",
+   "line": 37,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  },
+  {
+   "name": "An employee without the view-reports permission cannot see reports",
+   "keyword": "Scenario",
+   "line": 43,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
+  }
+ ]
+}

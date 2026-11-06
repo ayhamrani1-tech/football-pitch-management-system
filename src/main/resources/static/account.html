@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My account · Golden Goal</title>
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/account.js"></script>
+</head>
+<body>
+<nav id="site-nav" class="navbar"></nav>
+<header class="page-header">
+    <div class="container row between">
+        <div>
+            <h1 style="font-size:2.2rem" id="greeting">My account</h1>
+            <p>Manage your reservations, notifications and profile.</p>
+        </div>
+        <a href="/pitches.html" class="btn btn-gold">+ New booking</a>
+    </div>
+</header>
+<main class="container" style="margin-top:2rem">
+    <div class="tabs" role="tablist">
+        <button data-tab="overview" class="active">Overview</button>
+        <button data-tab="bookings">My bookings</button>
+        <button data-tab="notifications">Notifications <span class="count" id="tab-unread">0</span></button>
+        <button data-tab="profile">Profile</button>
+        <button data-tab="security">Password</button>
+    </div>
+
+    <section data-panel="overview">
+        <div class="grid grid-4" id="ov-stats"></div>
+        <div class="grid grid-2" style="margin-top:1.5rem">
+            <div class="card"><div class="row between"><div class="card-title" style="margin:0">Next games</div><a href="#bookings" class="small">See all</a></div><div id="ov-upcoming"></div></div>
+            <div class="card"><div class="row between"><div class="card-title" style="margin:0">Latest notifications</div><a href="#notifications" class="small">See all</a></div><div id="ov-notifs"></div></div>
+        </div>
+    </section>
+
+    <section data-panel="bookings" class="hidden">
+        <div class="tabs" id="booking-scopes" style="margin-bottom:1rem">
+            <button data-scope="UPCOMING" class="active">Upcoming</button>
+            <button data-scope="PAST">Previous</button>
+            <button data-scope="CANCELLED">Cancelled &amp; rejected</button>
+            <button data-scope="ALL">All</button>
+        </div>
+        <div class="card" style="padding:0" id="booking-list"></div>
+    </section>
+
+    <section data-panel="notifications" class="hidden">
+        <div class="row between" style="margin-bottom:1rem">
+            <h2 style="margin:0;font-size:1.4rem">Notifications</h2>
+            <button class="btn btn-outline btn-sm" id="mark-all">Mark all as read</button>
+        </div>
+        <div class="card" style="padding:0" id="notif-list"></div>
+    </section>
+
+    <section data-panel="profile" class="hidden">
+        <form class="card" id="profile-form" novalidate style="max-width:760px">
+            <div class="card-title">Personal information</div>
+            <div class="grid grid-2">
+                <div class="field"><label for="pf-name">Full name</label><input id="pf-name" name="fullName" maxlength="100"><div class="field-error" data-error-for="fullName"></div></div>
+                <div class="field"><label for="pf-email">Email</label><input id="pf-email" disabled><div class="hint">Email cannot be changed.</div></div>
+                <div class="field"><label for="pf-phone">Phone</label><input id="pf-phone" name="phone"><div class="field-error" data-error-for="phone"></div></div>
+                <div class="field"><label for="pf-city">City</label><input id="pf-city" name="city" maxlength="60"><div class="field-error" data-error-for="city"></div></div>
+                <div class="field"><label for="pf-dob">Date of birth</label><input id="pf-dob" name="dateOfBirth" type="date"><div class="field-error" data-error-for="dateOfBirth"></div></div>
+                <div class="field"><label for="pf-pos">Preferred position</label>
+                    <select id="pf-pos" name="preferredPosition">
+                        <option value="">Not specified</option><option>Goalkeeper</option><option>Defender</option>
+                        <option>Midfielder</option><option>Winger</option><option>Striker</option>
+                    </select></div>
+            </div>
+            <div class="muted small" id="pf-member"></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Save changes</button></div>
+        </form>
+    </section>
+
+    <section data-panel="security" class="hidden">
+        <form class="card" id="password-form" novalidate style="max-width:520px">
+            <div class="card-title">Change password</div>
+            <div class="field"><label for="pw-current">Current password</label><input id="pw-current" name="currentPassword" type="password" autocomplete="current-password"><div class="field-error" data-error-for="currentPassword"></div></div>
+            <div class="field"><label for="pw-new">New password</label><input id="pw-new" name="newPassword" type="password" autocomplete="new-password" maxlength="64"><div class="hint">8–64 characters, at least one letter and one digit.</div><div class="field-error" data-error-for="newPassword"></div></div>
+            <div class="field"><label for="pw-confirm">Confirm new password</label><input id="pw-confirm" name="confirmPassword" type="password" autocomplete="new-password" maxlength="64"><div class="field-error" data-error-for="confirmPassword"></div></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Update password</button></div>
+        </form>
+    </section>
+</main>
+<footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

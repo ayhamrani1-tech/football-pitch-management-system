@@ -1,0 +1,12 @@
+# Copy this file to config/application-local.yml and fill in your values.
+# config/application-local.yml is git-ignored and must never be committed.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/football_pitch_db
+    username: postgres
+    password: CHANGE_ME
+
+app:
+  jwt:
+    # At least 32 characters - see docs/SETUP_AND_DEPLOYMENT.md for a PowerShell one-liner that generates one.
+    secret: CHANGE_ME_TO_A_LONG_RANDOM_SECRET_VALUE_32+

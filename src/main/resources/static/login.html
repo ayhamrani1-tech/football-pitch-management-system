@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in · Golden Goal</title>
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/auth.js"></script>
+</head>
+<body data-page="login">
+<nav id="site-nav" class="navbar"></nav>
+<div class="auth-wrap">
+    <div class="auth-side">
+        <div class="eyebrow" style="color:var(--gold-500)">Welcome back</div>
+        <h1>Ready for another game?</h1>
+        <p>Log in to book pitches, manage your reservations and see your notifications. Staff members use the same form to reach the administration portal.</p>
+    </div>
+    <div class="auth-form">
+        <form class="card" id="login-form" novalidate>
+            <h2>Log in</h2>
+            <p class="muted">Don't have an account? <a href="/register.html">Sign up</a></p>
+            <div class="alert info hidden" id="login-info"></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required>
+                <div class="field-error" data-error-for="email"></div></div>
+            <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+                <div class="field-error" data-error-for="password"></div></div>
+            <div class="alert error hidden" id="login-error"></div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Log in</button>
+            <div class="demo-accounts" style="margin-top:1.25rem">
+                <strong>Demo accounts</strong> (click to fill)<br>
+                Customer: <button type="button" data-demo="ahmad@example.com|Customer@123">ahmad@example.com</button><br>
+                Admin: <button type="button" data-demo="admin@fpms.local|Admin@123">admin@fpms.local</button><br>
+                Employee: <button type="button" data-demo="staff@fpms.local|Staff@123">staff@fpms.local</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

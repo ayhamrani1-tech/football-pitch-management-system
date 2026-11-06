@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pitch details · Golden Goal</title>
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pitch.js"></script>
+</head>
+<body>
+<nav id="site-nav" class="navbar"></nav>
+
+<section class="detail-hero">
+    <div class="container" id="detail-head">
+        <div class="loading" style="color:#cfe6d8"><span class="spinner"></span>Loading pitch...</div>
+    </div>
+</section>
+
+<main class="container">
+    <div class="detail-layout hidden" id="detail-body">
+        <div class="stack">
+            <div class="card">
+                <div class="card-title">About this pitch</div>
+                <p id="p-description"></p>
+                <div class="pitch-meta" id="p-chips"></div>
+            </div>
+            <div class="card">
+                <div class="card-title">Facilities</div>
+                <ul class="facility-list" id="p-facilities"></ul>
+            </div>
+            <div class="card">
+                <div class="card-title">Pricing</div>
+                <p>Standard rate: <strong id="p-price"></strong> per hour. The final price is calculated per 30 minutes and shown before you confirm.</p>
+                <div id="p-rules"></div>
+            </div>
+            <div class="card">
+                <div class="card-title">Operating schedule</div>
+                <div class="table-wrap"><table class="schedule-table"><thead><tr><th>Day</th><th>Hours</th></tr></thead><tbody id="p-schedule"></tbody></table></div>
+            </div>
+            <div class="card">
+                <div class="card-title">Booking rules &amp; cancellation policy</div>
+                <ul id="p-policy" style="margin:0;padding-left:1.2rem"></ul>
+            </div>
+        </div>
+
+        <aside class="booking-widget card" aria-label="Book this pitch">
+            <div class="card-title">Book this pitch</div>
+            <div class="field"><label for="b-date">Date</label><input type="date" id="b-date"></div>
+            <div class="row between" style="margin-bottom:.5rem">
+                <label style="margin:0">Available start times</label>
+                <span class="muted small" id="slot-summary"></span>
+            </div>
+            <div id="slots"></div>
+            <div class="legend" style="margin:.75rem 0 1rem">
+                <span><i></i>Free</span><span><i style="background:var(--green-600)"></i>Selected</span>
+                <span><i style="background:var(--slate-100)"></i>Booked / past</span><span><i style="background:#fef9c3"></i>Maintenance</span>
+            </div>
+            <div class="field"><label for="b-duration">Duration</label><select id="b-duration" disabled><option>Select a start time first</option></select></div>
+            <div class="price-box hidden" id="quote"></div>
+            <div class="field" style="margin-top:1rem"><label for="b-notes">Notes for the staff (optional)</label>
+                <textarea id="b-notes" maxlength="500" placeholder="e.g. we need 10 bibs"></textarea></div>
+            <div class="alert error hidden" id="b-error"></div>
+            <button class="btn btn-primary btn-block btn-lg" id="b-confirm" disabled>Confirm reservation</button>
+            <p class="hint center" id="b-hint">You'll receive a booking reference immediately.</p>
+        </aside>
+    </div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

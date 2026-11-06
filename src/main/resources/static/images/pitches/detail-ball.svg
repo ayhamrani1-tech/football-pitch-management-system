@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Match-ready equipment">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbe6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fffbe6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    
+  </defs>
+  <rect x="0" y="0.0" width="1200" height="80.5" fill="#2f8f46"/><rect x="0" y="80.0" width="1200" height="80.5" fill="#2a8040"/><rect x="0" y="160.0" width="1200" height="80.5" fill="#2f8f46"/><rect x="0" y="240.0" width="1200" height="80.5" fill="#2a8040"/><rect x="0" y="320.0" width="1200" height="80.5" fill="#2f8f46"/><rect x="0" y="400.0" width="1200" height="80.5" fill="#2a8040"/><rect x="0" y="480.0" width="1200" height="80.5" fill="#2f8f46"/><rect x="0" y="560.0" width="1200" height="80.5" fill="#2a8040"/><rect x="0" y="640.0" width="1200" height="80.5" fill="#2f8f46"/><rect x="0" y="720.0" width="1200" height="80.5" fill="#2a8040"/><ellipse cx="640" cy="560" rx="210" ry="40" fill="#000" fill-opacity="0.25"/><circle cx="620" cy="380" r="190" fill="#fafafa" stroke="#222" stroke-width="6"/><polygon points="620,300 690,350 664,430 576,430 550,350" fill="#1b1b1b"/><circle cx="620" cy="205" r="44" fill="#1b1b1b"/><circle cx="780" cy="330" r="44" fill="#1b1b1b"/><circle cx="730" cy="520" r="44" fill="#1b1b1b"/><circle cx="510" cy="520" r="44" fill="#1b1b1b"/><circle cx="460" cy="330" r="44" fill="#1b1b1b"/><g stroke="#1b1b1b" stroke-width="6"><line x1="620" y1="300" x2="620" y2="249"/><line x1="690" y1="350" x2="738" y2="334"/><line x1="664" y1="430" x2="700" y2="486"/><line x1="576" y1="430" x2="540" y2="486"/><line x1="550" y1="350" x2="502" y2="334"/></g><circle cx="560" cy="300" r="60" fill="#fff" fill-opacity="0.25"/>
+  <rect width="1200" height="800" fill="url(#shade)"/>
+  <rect x="60" y="650" width="8" height="84" rx="4" fill="#f5b700"/>
+  <text x="88" y="700" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700" fill="#ffffff">Match-ready equipment</text>
+  <text x="90" y="738" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#e6f4ea" fill-opacity="0.9">Balls, bibs and goals available on request</text>
+</svg>

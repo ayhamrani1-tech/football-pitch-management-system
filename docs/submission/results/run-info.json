@@ -1,0 +1,8 @@
+{
+ "java": "Eclipse Adoptium 21.0.12.1",
+ "os": "Windows 11 10.0",
+ "executed": "2026-11-06 18:33",
+ "generated": "2026-11-06 18:33",
+ "coverage_available": true,
+ "cucumber_available": true
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Eagle Park">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbe6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fffbe6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    
+  </defs>
+  <rect width="1200" height="800" fill="#123f22"/><rect x="0.0" y="0" width="75.5" height="800" fill="#3aa65a"/><rect x="75.0" y="0" width="75.5" height="800" fill="#32944f"/><rect x="150.0" y="0" width="75.5" height="800" fill="#3aa65a"/><rect x="225.0" y="0" width="75.5" height="800" fill="#32944f"/><rect x="300.0" y="0" width="75.5" height="800" fill="#3aa65a"/><rect x="375.0" y="0" width="75.5" height="800" fill="#32944f"/><rect x="450.0" y="0" width="75.5" height="800" fill="#3aa65a"/><rect x="525.0" y="0" width="75.5" height="800" fill="#32944f"/><rect x="600.0" y="0" width="75.5" height="800" fill="#3aa65a"/><rect x="675.0" y="0" width="75.5" height="800" fill="#32944f"/><rect x="750.0" y="0" width="75.5" height="800" fill="#3aa65a"/><rect x="825.0" y="0" width="75.5" height="800" fill="#32944f"/><rect x="900.0" y="0" width="75.5" height="800" fill="#3aa65a"/><rect x="975.0" y="0" width="75.5" height="800" fill="#32944f"/><rect x="1050.0" y="0" width="75.5" height="800" fill="#3aa65a"/><rect x="1125.0" y="0" width="75.5" height="800" fill="#32944f"/>
+    <g fill="none" stroke="#ffffff" stroke-width="5" stroke-opacity="0.9">
+      <rect x="110" y="90" width="980" height="570" rx="4"/>
+      <line x1="600.0" y1="90" x2="600.0" y2="660"/>
+      <circle cx="600.0" cy="375.0" r="91.2"/>
+      <rect x="110" y="218.25" width="156.8" height="313.5"/>
+      <rect x="933.2" y="218.25" width="156.8" height="313.5"/>
+      <rect x="110" y="300.9" width="58.8" height="148.20000000000002"/>
+      <rect x="1031.2" y="300.9" width="58.8" height="148.20000000000002"/>
+      <path d="M 266.8 306.6 A 79.80000000000001 79.80000000000001 0 0 1 266.8 443.4"/>
+      <path d="M 933.2 306.6 A 79.80000000000001 79.80000000000001 0 0 0 933.2 443.4"/>
+    </g>
+    <circle cx="600.0" cy="375.0" r="7" fill="#ffffff" fill-opacity="0.9"/>
+    <rect x="96" y="335.1" width="14" height="79.80000000000001" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <rect x="1090" y="335.1" width="14" height="79.80000000000001" fill="none" stroke="#ffffff" stroke-width="4"/>
+    
+  <rect width="1200" height="800" fill="url(#shade)"/>
+  <rect x="60" y="650" width="8" height="84" rx="4" fill="#38bdf8"/>
+  <text x="88" y="700" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700" fill="#ffffff">Eagle Park</text>
+  <text x="90" y="738" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#e6f4ea" fill-opacity="0.9">7-a-side - hybrid grass</text>
+</svg>

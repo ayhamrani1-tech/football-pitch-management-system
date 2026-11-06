@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Browse pitches · Golden Goal</title>
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pitches.js"></script>
+</head>
+<body>
+<nav id="site-nav" class="navbar"></nav>
+<header class="page-header">
+    <div class="container">
+        <h1 style="font-size:2.4rem">Browse football pitches</h1>
+        <p>Filter by date, time, size, surface and price. Availability is checked live.</p>
+    </div>
+</header>
+
+<main class="container" style="margin-top:2rem">
+    <form id="filters" class="card" novalidate>
+        <div class="grid grid-4">
+            <div><label for="f-q">Search</label><input id="f-q" name="q" placeholder="Name or location"></div>
+            <div><label for="f-date">Date</label><input type="date" id="f-date" name="date"></div>
+            <div><label for="f-time">Start time</label><input type="time" id="f-time" name="startTime" step="1800"></div>
+            <div><label for="f-duration">Duration</label>
+                <select id="f-duration" name="duration">
+                    <option value="">Any</option>
+                    <option value="60">1 hour</option>
+                    <option value="90">1.5 hours</option>
+                    <option value="120">2 hours</option>
+                    <option value="150">2.5 hours</option>
+                    <option value="180">3 hours</option>
+                </select></div>
+            <div><label for="f-size">Pitch size</label>
+                <select id="f-size" name="size">
+                    <option value="">Any size</option>
+                    <option value="FIVE_A_SIDE">5-a-side</option>
+                    <option value="SEVEN_A_SIDE">7-a-side</option>
+                    <option value="ELEVEN_A_SIDE">11-a-side</option>
+                </select></div>
+            <div><label for="f-surface">Surface</label>
+                <select id="f-surface" name="surface">
+                    <option value="">Any surface</option>
+                    <option value="ARTIFICIAL_TURF">Artificial turf</option>
+                    <option value="NATURAL_GRASS">Natural grass</option>
+                    <option value="HYBRID_GRASS">Hybrid grass</option>
+                    <option value="INDOOR_COURT">Indoor court</option>
+                </select></div>
+            <div><label for="f-min">Min price / hour</label><input type="number" id="f-min" name="minPrice" min="0" step="1"></div>
+            <div><label for="f-max">Max price / hour</label><input type="number" id="f-max" name="maxPrice" min="0" step="1"></div>
+        </div>
+        <div class="row between" style="margin-top:1rem">
+            <label style="display:flex;gap:.5rem;align-items:center;margin:0"><input type="checkbox" name="onlyAvailable" id="f-avail"> Only show available pitches</label>
+            <div class="row">
+                <button type="button" class="btn btn-outline" id="f-reset">Reset</button>
+                <button type="submit" class="btn btn-primary">Apply filters</button>
+            </div>
+        </div>
+        <div class="alert error hidden" id="filter-error" style="margin:1rem 0 0"></div>
+    </form>
+
+    <div class="row between" style="margin:1.75rem 0 1rem">
+        <h2 style="margin:0;font-size:1.4rem" id="result-count">Pitches</h2>
+    </div>
+    <div id="results" class="pitch-grid"></div>
+</main>
+
+<footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "title": "Football Pitch Management System",
+  "subtitle": "Software Requirements, BDD Specification and Testing Report",
+  "course": "[Course name and code - e.g. Software Engineering / Software Testing]",
+  "university": "[University name]",
+  "department": "[Faculty / Department]",
+  "instructor": "[Instructor name]",
+  "team_members": [
+    "[Student name 1 - Student ID]",
+    "[Student name 2 - Student ID]",
+    "[Student name 3 - Student ID]"
+  ],
+  "submission_date": "[Submission date]",
+  "repository_url": "[GitHub repository URL]",
+  "defects": [
+    {
+      "id": "DEF-01",
+      "title": "Pitch search with a requested time slot returned HTTP 500",
+      "found_by": "Black-box test EP-05-09 (search with date, start time, duration and onlyAvailable=true)",
+      "cause": "PitchService.isRequestedSlotFree called the transactional BookingService.quote; a business exception thrown inside that call marked the surrounding read transaction as rollback-only, so committing the search failed even though the exception had been handled.",
+      "fix": "BookingService.quote is declared with noRollbackFor = ApiException.class, so an expected business rejection no longer poisons the caller's transaction. Regression tests: EP-05-09 and EP-10-09 (quote for an occupied slot).",
+      "status": "Fixed and verified"
+    }
+  ],
+  "manual_verifications": [
+    {
+      "title": "Concurrent double-booking attempt on PostgreSQL 18.6",
+      "description": "8 simultaneous POST /api/bookings requests for the same pitch and slot against the running application backed by PostgreSQL.",
+      "result": "1 request returned HTTP 201 and 7 returned HTTP 409; exactly one booking row was stored."
+    },
+    {
+      "title": "End-to-end customer and administrator flows in the browser",
+      "description": "Registration, login, browsing, slot selection, booking, cancellation, staff confirmation, payment confirmation, blocked time and reports exercised through the HTML/JavaScript frontend on http://localhost:8080.",
+      "result": "All flows completed successfully against PostgreSQL."
+    }
+  ]
+}

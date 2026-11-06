@@ -1,0 +1,29 @@
+# Build output
+target/
+*.class
+
+# Local secrets & runtime data (never commit)
+config/application-local.yml
+.env
+data/
+uploads/
+*.log
+logs/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.cursor/
+.claude/
+CLAUDE.md
+.mcp.json
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/

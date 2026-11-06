@@ -1,0 +1,32 @@
+# Test profile: in-memory H2 in PostgreSQL mode, fixed clock, fast hashing, no demo bookings.
+spring:
+  datasource:
+    url: jdbc:h2:mem:fpms_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    open-in-view: false
+
+app:
+  jwt:
+    secret: test-only-secret-value-that-is-long-enough-0123456789
+    expiration-minutes: 60
+  security:
+    bcrypt-strength: 4
+    max-failed-logins: 5
+    lockout-minutes: 15
+  uploads:
+    dir: ./target/test-uploads
+  seed:
+    demo-data: true
+    demo-bookings: false
+  clock:
+    # Monday 9 November 2026, 08:00 - every test date is relative to this instant.
+    fixed: 2026-11-09T08:00:00
+
+logging:
+  level:
+    root: WARN
+    com.fpms: WARN
+    org.springframework.boot.test: WARN

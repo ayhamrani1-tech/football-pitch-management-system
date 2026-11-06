@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin portal · Golden Goal</title>
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/admin/admin.css">
+    <script type="module" src="/admin/admin.js"></script>
+</head>
+<body class="admin">
+<div class="admin-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/admin/index.html"><span class="brand-mark">⚽</span> Golden Goal</a>
+        <div class="side-label">Management</div>
+        <nav id="side-nav"></nav>
+        <div class="side-footer">
+            <div id="side-user"></div>
+            <div class="row" style="gap:.5rem;margin-top:.75rem">
+                <a href="/index.html" class="btn btn-ghost-light btn-sm">Customer site</a>
+                <button class="btn btn-ghost-light btn-sm" id="logout">Log out</button>
+            </div>
+        </div>
+    </aside>
+    <div class="admin-main">
+        <header class="topbar">
+            <button class="nav-toggle-admin" id="side-toggle" aria-label="Menu">☰</button>
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <div class="muted small" id="page-sub"></div>
+            </div>
+            <div class="topbar-actions" id="page-actions"></div>
+        </header>
+        <main id="view" class="admin-view"></main>
+    </div>
+</div>
+</body>
+</html>

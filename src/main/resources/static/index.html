@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Golden Goal Sports Park · Book a football pitch</title>
+    <meta name="description" content="Book premium 5, 7 and 11-a-side football pitches online.">
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/home.js"></script>
+</head>
+<body>
+<nav id="site-nav" class="navbar"></nav>
+
+<header class="hero">
+    <div class="container">
+        <div class="eyebrow" style="color:var(--gold-500)">Golden Goal Sports Park · Amman</div>
+        <h1>Your next match starts <span>here.</span></h1>
+        <p class="lead">Discover floodlit 5-a-side cages, a full-size stadium and indoor courts. Check live availability,
+            see the exact price and reserve your slot in under a minute.</p>
+        <div class="row" style="margin-top:1.75rem">
+            <a href="/pitches.html" class="btn btn-gold btn-lg">Find a pitch</a>
+            <a href="/register.html" class="btn btn-ghost-light btn-lg" id="hero-signup">Create free account</a>
+        </div>
+        <div class="hero-stats">
+            <div><strong id="stat-pitches">–</strong><span>Pitches open for booking</span></div>
+            <div><strong id="stat-from">–</strong><span>Prices from, per hour</span></div>
+            <div><strong id="stat-hours">08:00–23:00</strong><span>Open 7 days a week</span></div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <form class="search-panel" id="quick-search" action="/pitches.html">
+        <div><label for="qs-date">Date</label><input type="date" id="qs-date" name="date"></div>
+        <div><label for="qs-time">Start time</label><input type="time" id="qs-time" name="startTime" step="1800"></div>
+        <div><label for="qs-size">Pitch size</label>
+            <select id="qs-size" name="size">
+                <option value="">Any size</option>
+                <option value="FIVE_A_SIDE">5-a-side</option>
+                <option value="SEVEN_A_SIDE">7-a-side</option>
+                <option value="ELEVEN_A_SIDE">11-a-side</option>
+            </select></div>
+        <div><label for="qs-surface">Surface</label>
+            <select id="qs-surface" name="surface">
+                <option value="">Any surface</option>
+                <option value="ARTIFICIAL_TURF">Artificial turf</option>
+                <option value="NATURAL_GRASS">Natural grass</option>
+                <option value="HYBRID_GRASS">Hybrid grass</option>
+                <option value="INDOOR_COURT">Indoor court</option>
+            </select></div>
+        <button class="btn btn-primary btn-lg" type="submit">Search</button>
+    </form>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div><div class="eyebrow">Featured pitches</div><h2>Pick your playing field</h2></div>
+            <a href="/pitches.html" class="btn btn-outline">View all pitches →</a>
+        </div>
+        <div id="featured" class="pitch-grid"></div>
+    </div>
+</section>
+
+<section class="section" style="background:var(--white)">
+    <div class="container grid grid-2" style="align-items:center;gap:3rem">
+        <div>
+            <div class="eyebrow">How it works</div>
+            <h2>Booked in three easy steps</h2>
+            <div class="steps stack" style="margin-top:1.5rem">
+                <div class="step"><h3>Choose a pitch</h3><p class="muted">Filter by date, time, size, surface and budget.</p></div>
+                <div class="step"><h3>Pick your slot</h3><p class="muted">Live availability with the final price shown before you confirm - including weekend, peak and promotional rates.</p></div>
+                <div class="step"><h3>Play &amp; pay</h3><p class="muted">Get an instant booking reference. Pay cash at the facility or by bank transfer.</p></div>
+            </div>
+        </div>
+        <div class="grid grid-2">
+            <div class="card feature"><div class="icon">🛡️</div><div><h3>No double bookings</h3><p class="muted small">Every slot is checked on our server the moment you book.</p></div></div>
+            <div class="card feature"><div class="icon">💡</div><div><h3>Floodlit evenings</h3><p class="muted small">Play until 23:00 under professional lighting.</p></div></div>
+            <div class="card feature"><div class="icon">🔔</div><div><h3>Instant updates</h3><p class="muted small">Get notified when your booking is confirmed or changed.</p></div></div>
+            <div class="card feature"><div class="icon">↩️</div><div><h3>Flexible cancellation</h3><p class="muted small" id="cancel-policy">Free cancellation up to 24 hours before kick-off.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cta-band">
+            <div><h2 style="margin:0 0 .4rem">Ready for kick-off?</h2><p>Create an account and book your first game today.</p></div>
+            <a href="/pitches.html" class="btn btn-gold btn-lg">Book a pitch</a>
+        </div>
+    </div>
+</section>
+
+<footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

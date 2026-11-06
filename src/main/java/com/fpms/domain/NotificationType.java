@@ -1,0 +1,13 @@
+package com.fpms.domain;
+
+public enum NotificationType {
+    WELCOME,
+    BOOKING_CREATED,
+    BOOKING_CONFIRMED,
+    BOOKING_CANCELLED,
+    BOOKING_REJECTED,
+    BOOKING_COMPLETED,
+    BOOKING_CHANGED,
+    PAYMENT_UPDATE,
+    ANNOUNCEMENT
+}

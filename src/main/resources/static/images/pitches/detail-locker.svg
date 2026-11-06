@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Changing rooms & showers">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbe6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fffbe6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    
+  </defs>
+  <rect width="1200" height="800" fill="#1e2a38"/><rect x="70" y="90" width="120" height="420" rx="8" fill="#2f4a68" stroke="#4d6f94" stroke-width="3"/><rect x="90" y="130" width="80" height="10" rx="5" fill="#86a8cf"/><rect x="90" y="150" width="80" height="10" rx="5" fill="#86a8cf"/><circle cx="166" cy="320" r="7" fill="#f5b700"/><rect x="205" y="90" width="120" height="420" rx="8" fill="#2f4a68" stroke="#4d6f94" stroke-width="3"/><rect x="225" y="130" width="80" height="10" rx="5" fill="#86a8cf"/><rect x="225" y="150" width="80" height="10" rx="5" fill="#86a8cf"/><circle cx="301" cy="320" r="7" fill="#f5b700"/><rect x="340" y="90" width="120" height="420" rx="8" fill="#2f4a68" stroke="#4d6f94" stroke-width="3"/><rect x="360" y="130" width="80" height="10" rx="5" fill="#86a8cf"/><rect x="360" y="150" width="80" height="10" rx="5" fill="#86a8cf"/><circle cx="436" cy="320" r="7" fill="#f5b700"/><rect x="475" y="90" width="120" height="420" rx="8" fill="#2f4a68" stroke="#4d6f94" stroke-width="3"/><rect x="495" y="130" width="80" height="10" rx="5" fill="#86a8cf"/><rect x="495" y="150" width="80" height="10" rx="5" fill="#86a8cf"/><circle cx="571" cy="320" r="7" fill="#f5b700"/><rect x="610" y="90" width="120" height="420" rx="8" fill="#2f4a68" stroke="#4d6f94" stroke-width="3"/><rect x="630" y="130" width="80" height="10" rx="5" fill="#86a8cf"/><rect x="630" y="150" width="80" height="10" rx="5" fill="#86a8cf"/><circle cx="706" cy="320" r="7" fill="#f5b700"/><rect x="745" y="90" width="120" height="420" rx="8" fill="#2f4a68" stroke="#4d6f94" stroke-width="3"/><rect x="765" y="130" width="80" height="10" rx="5" fill="#86a8cf"/><rect x="765" y="150" width="80" height="10" rx="5" fill="#86a8cf"/><circle cx="841" cy="320" r="7" fill="#f5b700"/><rect x="880" y="90" width="120" height="420" rx="8" fill="#2f4a68" stroke="#4d6f94" stroke-width="3"/><rect x="900" y="130" width="80" height="10" rx="5" fill="#86a8cf"/><rect x="900" y="150" width="80" height="10" rx="5" fill="#86a8cf"/><circle cx="976" cy="320" r="7" fill="#f5b700"/><rect x="1015" y="90" width="120" height="420" rx="8" fill="#2f4a68" stroke="#4d6f94" stroke-width="3"/><rect x="1035" y="130" width="80" height="10" rx="5" fill="#86a8cf"/><rect x="1035" y="150" width="80" height="10" rx="5" fill="#86a8cf"/><circle cx="1111" cy="320" r="7" fill="#f5b700"/><rect x="60" y="540" width="1080" height="40" rx="10" fill="#a0703c"/><rect x="110" y="580" width="20" height="70" fill="#5b3d1f"/><rect x="1070" y="580" width="20" height="70" fill="#5b3d1f"/>
+  <rect width="1200" height="800" fill="url(#shade)"/>
+  <rect x="60" y="650" width="8" height="84" rx="4" fill="#22c55e"/>
+  <text x="88" y="700" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700" fill="#ffffff">Changing rooms & showers</text>
+  <text x="90" y="738" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#e6f4ea" fill-opacity="0.9">Clean, secure lockers for every team</text>
+</svg>

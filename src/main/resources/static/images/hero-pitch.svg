@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbe6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fffbe6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    
+  </defs>
+  <rect width="1200" height="800" fill="#0f3d1f"/><rect x="0.0" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="54.5" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="109.1" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="163.6" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="218.2" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="272.7" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="327.3" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="381.8" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="436.4" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="490.9" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="545.5" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="600.0" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="654.5" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="709.1" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="763.6" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="818.2" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="872.7" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="927.3" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="981.8" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="1036.4" y="0" width="55.0" height="800" fill="#1a7a35"/><rect x="1090.9" y="0" width="55.0" height="800" fill="#1f8a3d"/><rect x="1145.5" y="0" width="55.0" height="800" fill="#1a7a35"/>
+    <g fill="none" stroke="#ffffff" stroke-width="5" stroke-opacity="0.9">
+      <rect x="110" y="90" width="980" height="570" rx="4"/>
+      <line x1="600.0" y1="90" x2="600.0" y2="660"/>
+      <circle cx="600.0" cy="375.0" r="91.2"/>
+      <rect x="110" y="218.25" width="156.8" height="313.5"/>
+      <rect x="933.2" y="218.25" width="156.8" height="313.5"/>
+      <rect x="110" y="300.9" width="58.8" height="148.20000000000002"/>
+      <rect x="1031.2" y="300.9" width="58.8" height="148.20000000000002"/>
+      <path d="M 266.8 306.6 A 79.80000000000001 79.80000000000001 0 0 1 266.8 443.4"/>
+      <path d="M 933.2 306.6 A 79.80000000000001 79.80000000000001 0 0 0 933.2 443.4"/>
+    </g>
+    <circle cx="600.0" cy="375.0" r="7" fill="#ffffff" fill-opacity="0.9"/>
+    <rect x="96" y="335.1" width="14" height="79.80000000000001" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <rect x="1090" y="335.1" width="14" height="79.80000000000001" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <circle cx="90" cy="70" r="260" fill="url(#glow)"/><circle cx="90" cy="70" r="10" fill="#fff7d6"/><circle cx="1110" cy="70" r="260" fill="url(#glow)"/><circle cx="1110" cy="70" r="10" fill="#fff7d6"/><circle cx="90" cy="730" r="260" fill="url(#glow)"/><circle cx="90" cy="730" r="10" fill="#fff7d6"/><circle cx="1110" cy="730" r="260" fill="url(#glow)"/><circle cx="1110" cy="730" r="10" fill="#fff7d6"/>
+  <rect width="1200" height="800" fill="url(#shade)"/>
+  
+  <text x="88" y="700" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700" fill="#ffffff"></text>
+  <text x="90" y="738" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#e6f4ea" fill-opacity="0.9"></text>
+</svg>
