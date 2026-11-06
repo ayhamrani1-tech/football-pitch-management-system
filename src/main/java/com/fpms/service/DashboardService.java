@@ -1,6 +1,7 @@
 package com.fpms.service;
 
 import com.fpms.domain.BookingStatus;
+import com.fpms.domain.PaymentStatus;
 import com.fpms.domain.Role;
 import com.fpms.dto.AdminDtos.DashboardDto;
 import com.fpms.dto.BookingDtos.BookingDto;
@@ -55,7 +56,11 @@ public class DashboardService {
                 bookingRepository.countByStartTimeGreaterThanEqualAndStartTimeLessThan(today.atStartOfDay(), today.plusDays(1).atStartOfDay()),
                 bookingRepository.countByStatusInAndStartTimeAfter(BookingStatus.OPEN, now),
                 bookingRepository.countByStatus(BookingStatus.PENDING),
+                bookingRepository.countByStatus(BookingStatus.CONFIRMED),
+                bookingRepository.countByStatus(BookingStatus.COMPLETED),
                 bookingRepository.countByStatus(BookingStatus.CANCELLED),
+                bookingRepository.countByStatus(BookingStatus.REJECTED),
+                paymentRepository.countByStatus(PaymentStatus.PENDING_VERIFICATION),
                 userRepository.countByRole(Role.CUSTOMER),
                 paymentRepository.sumPaidRevenue(),
                 policy.currency(),

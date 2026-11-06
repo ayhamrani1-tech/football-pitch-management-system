@@ -17,10 +17,35 @@ Actual numbers from the last run are in [TEST_EXECUTION_RESULTS.md](TEST_EXECUTI
 | Acceptance (BDD) | Gherkin scenarios executed by Cucumber 7 | `src/test/resources/features/FR-*.feature`, `com.fpms.bdd` | Full Spring context, MockMvc, H2 |
 | Black-box API | Equivalence partitioning (EP) and two-value boundary value analysis (2-BVA) | `com.fpms.blackbox.FrNN*BlackBoxTest` | Full Spring context, MockMvc, H2 |
 | White-box unit | Statement coverage (SC) and branch coverage (BC) | `com.fpms.service.FrNN*WhiteBoxTest` | Services with Mockito mocks, fixed clock |
-| Supporting | Integration and unit tests outside the per-requirement tables | `DemoDataSeederIntegrationTest`, `SettingsServiceTest` | Spring context / Mockito |
-| Manual | Concurrency on real PostgreSQL, browser end-to-end flows | - | Running application |
+| End-to-end | Complete customer and administrator journeys | `com.fpms.e2e.UserJourneyEndToEndTest` | Application on a random port, real HTTP client, H2 |
+| Supporting | Booking engine edge cases, integration and unit tests outside the per-requirement tables | `BookingEngineEdgeCaseTest`, `DemoDataSeederIntegrationTest`, `SettingsServiceTest` | Spring context / Mockito |
+| Manual | Concurrency and persistence on real PostgreSQL, browser checks of every page | - | Running application |
 
 Every functional requirement FR-01 to FR-20 has one feature file, one black-box class and one white-box class.
+
+## End-to-end journeys
+
+`UserJourneyEndToEndTest` starts the whole application on a random port and uses `java.net.http.HttpClient`, so
+requests pass through the real servlet container, security filters and static resource handling.
+
+* **Customer:** public pages load -> register -> login -> browse and filter pitches -> pitch details -> availability for
+  a date -> price quote -> book (stored price equals the quote, slot becomes BOOKED) -> booking history and notification
+  -> cancel (slot becomes AVAILABLE again) -> logout (the old token is refused with 401).
+* **Administrator:** admin page loads -> login -> dashboard -> create and edit a pitch -> review pending bookings ->
+  confirm one, reject another (confirming the rejected one returns 409) -> record a cash payment -> add maintenance and
+  see it in the schedule (booking into it returns 409) -> report revenue equals the payment -> CSV export -> role checks
+  (receptionist, customer and anonymous caller each get exactly their allowed access).
+
+These are HTTP-level tests; the HTML/JavaScript pages are checked manually in a browser.
+
+## Booking engine edge cases
+
+`BookingEngineEdgeCaseTest` books around an existing confirmed booking (18:00-19:30) and asserts the decision for:
+same start and end, same start shorter/longer, inside, partial overlap at the start and at the end, enclosing
+(all 409 `SLOT_UNAVAILABLE`), adjacent before and after (201). It also checks that cancelling restores the slots in the
+availability grid, that staff cannot reschedule into an occupied slot, that six concurrent requests for different
+overlapping windows admit exactly one booking, and that a closed weekday refuses bookings (422 `FACILITY_CLOSED`) and
+appears as closed in the public facility information.
 
 ## Black-box design
 

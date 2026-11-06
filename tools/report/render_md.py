@@ -6,6 +6,10 @@ from pathlib import Path
 import model as m
 
 
+MERMAID_LEFT = {"1": "||", "0..1": "|o", "0..*": "}o"}
+MERMAID_RIGHT = {"1": "||", "0..1": "o|", "0..*": "o{"}
+
+
 def cell(value) -> str:
     return str(value).replace("|", "\\|").replace("\n", "<br>")
 
@@ -59,6 +63,22 @@ def render_blocks(blocks: list, numbered: bool = True) -> str:
                         "Services (business rules, transactions)", "        |",
                         "Spring Data JPA repositories (Hibernate, Flyway)", "        |",
                         "PostgreSQL (production) / H2 PostgreSQL mode (tests)", "```", ""]
+            elif b.kind == "erd":
+                out += ["```mermaid", "erDiagram"]
+                for a, rel_b, card_a, card_b, meaning in b.data["relations"]:
+                    out.append(f'    {a} {MERMAID_LEFT[card_a]}--{MERMAID_RIGHT[card_b]} {rel_b} : "{meaning}"')
+                for name, (_, _, fields) in b.data["entities"].items():
+                    if name.startswith("("):
+                        continue
+                    out.append(f"    {name} {{")
+                    for f in fields:
+                        keys = [k for k in ("PK", "FK") if k in f.split(" ", 1)[0]]
+                        col = f.split(" ", 1)[1] if keys else f
+                        out.append(f"        string {col.split(' ')[0]}{' ' + ', '.join(keys) if keys else ''}")
+                    out.append("    }")
+                out += ["```", ""]
+            elif b.kind == "image":
+                out += [f"![{b.caption}]({b.data['rel']})", ""]
             elif b.kind == "coverage":
                 out += ["| Package | Line % | Branch % |", "|---|---|---|"]
                 out += [f"| {n} | {l:.1f} | {br:.1f} |" for n, l, br in b.data["packages"]]

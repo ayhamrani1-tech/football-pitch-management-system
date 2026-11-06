@@ -1,6 +1,6 @@
 # Project Progress
 
-Status: **complete** - all phases delivered. Last full build: 2026-11-06 18:33 (`mvnw clean verify`, Java 21.0.12,
+Status: **complete** - all phases delivered. Last full build: 2026-11-06 18:57 (`mvnw clean verify`, Java 21.0.12,
 Windows 11).
 
 ## Final results (from the last automated run)
@@ -8,13 +8,14 @@ Windows 11).
 | Metric | Result |
 |---|---|
 | Functional requirements implemented | 20 of 20 (FR-01 to FR-20) |
-| BDD scenarios (Cucumber) | 118 executed, 118 passed (757 steps) |
+| BDD scenarios (Cucumber) | 118 executed, 118 passed |
 | Black-box test cases | 316 (180 EP, 136 2-BVA), all passed |
 | White-box test cases | 436 (118 statement, 318 branch), all passed |
-| Supporting tests | 15, all passed |
-| JUnit tests executed | 885 passed, 0 failed, 0 skipped (43 test classes) |
-| Line coverage (JaCoCo) | 97.4 % (required >= 80 %) |
-| Branch coverage (JaCoCo) | 92.8 % (required >= 75 %) |
+| End-to-end journeys (HTTP) | 2, all passed (`UserJourneyEndToEndTest`) |
+| Supporting tests | 28, all passed (including `BookingEngineEdgeCaseTest`) |
+| JUnit tests executed | 900 passed, 0 failed, 0 skipped (45 test classes) |
+| Line coverage (JaCoCo) | 98.0 % - 2,223 of 2,269 lines (required >= 80 %) |
+| Branch coverage (JaCoCo) | 92.8 % - 1,140 of 1,228 branches (required >= 75 %) |
 | Build | `mvnw clean verify` - BUILD SUCCESS, coverage check met |
 
 Detailed and always up-to-date numbers: [TEST_EXECUTION_RESULTS.md](TEST_EXECUTION_RESULTS.md) and
@@ -39,6 +40,7 @@ Detailed and always up-to-date numbers: [TEST_EXECUTION_RESULTS.md](TEST_EXECUTI
 | 13 | Academic report (PDF + editable DOCX/Markdown) | Done | `docs/submission/` |
 | 14 | Scripts | Done | `scripts/run-app.bat`, `run-tests.bat`, `generate-coverage.bat`, `generate-pdf.bat` |
 | 15 | Private GitHub repository | Done | `football-pitch-management-system` (private) |
+| 16 | Completion pass: dashboard per-status counts, live opening hours, responsive fixes, booking-engine edge-case and end-to-end tests, report with ERD and screenshots | Done (local commit, not pushed) | `docs/submission/Football_Pitch_Management_System_Report.pdf` |
 
 ## Manual verification
 
@@ -47,12 +49,21 @@ Detailed and always up-to-date numbers: [TEST_EXECUTION_RESULTS.md](TEST_EXECUTI
 * **Browser end-to-end** - customer registration, login, search, slot selection, booking, cancellation and
   notifications; administrator dashboard, booking confirmation, payment confirmation, blocked time, pricing and
   reports were exercised in the browser against PostgreSQL.
+* **Persistence across a restart** - booking FP-261125-7XPF9 created through the customer portal was still stored
+  with the same pitch, time, status, price and payment status after the application was stopped and started again.
+* **Dashboard against the database** - 323 bookings = 30 pending + 62 confirmed + 184 completed + 38 cancelled +
+  9 rejected, 6 payments awaiting verification and the paid revenue all matched the booking and payment APIs.
+* **Responsive layout** - customer pages at 390, 765 and 1265 px and every administration section at 1280 px were
+  checked for horizontal overflow and failed network requests; the screenshots are in `docs/submission/screenshots/`.
 
 ## Defects found and fixed
 
 | ID | Defect | Fix | Regression tests |
 |---|---|---|---|
 | DEF-01 | Pitch search with a requested time slot (`onlyAvailable=true`) returned HTTP 500: `PitchService.isRequestedSlotFree` called the transactional `BookingService.quote`, and a handled business exception inside it marked the surrounding read transaction rollback-only | `BookingService.quote` declared with `noRollbackFor = ApiException.class` | EP-05-09, EP-10-09 |
+| DEF-02 | The administration dashboard showed totals but no counts per booking status and no count of payments awaiting verification | `DashboardDto`/`DashboardService` return per-status counts and the `PENDING_VERIFICATION` payment count | `DemoDataSeederIntegrationTest` |
+| DEF-03 | The home page showed hard-coded opening hours that did not match the configured working hours | `/api/public/info` returns the working hours; the home page derives the range and open days from them | `BookingEngineEdgeCaseTest` |
+| DEF-04 | Horizontal scrolling on the home page at tablet widths; schedule week grid and admin side-by-side tables clipped at laptop widths | Nested grid collapses below 1000 px; narrower week-grid columns; side-by-side admin panels stack below 1500 px | Manual browser check |
 
 ## Decisions
 
@@ -68,5 +79,9 @@ Detailed and always up-to-date numbers: [TEST_EXECUTION_RESULTS.md](TEST_EXECUTI
 * Notifications are in-app only (no e-mail or SMS).
 * The token revocation list is in memory (lost on restart, not shared between instances).
 * Automated tests run on H2; the PostgreSQL exclusion constraint was verified manually.
-* No automated browser (Selenium/Playwright) tests; the UI was tested manually.
+* End-to-end tests drive the application over HTTP; there are no automated browser (Selenium/Playwright) tests, and
+  the UI was tested manually.
+* No load or performance testing was carried out.
 * Uploaded images are stored on the server's local file system.
+* The Flyway version in use logs a warning that PostgreSQL 18 is newer than its tested versions; migrations validate
+  and run correctly.

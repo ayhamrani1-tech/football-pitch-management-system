@@ -1,6 +1,6 @@
 # White-Box Test Cases (Statement and Branch Coverage)
 
-_Generated from target/test-evidence/evidence.jsonl of the last run (2026-11-06 18:33). Do not edit by hand._
+_Generated from target/test-evidence/evidence.jsonl of the last run (2026-11-06 18:57). Do not edit by hand._
 
 ## FR-01 User Registration
 

@@ -77,7 +77,9 @@ body.admin { background: #f3f6f4; }
 .timeline .tl-hours { display: grid; font-size: .7rem; color: var(--slate-400); }
 .timeline .tl-hours span { border-left: 1px dashed var(--slate-200); padding: .2rem .3rem; }
 .timeline .tl-ev { position: absolute; top: 8px; bottom: 8px; border-radius: 8px; padding: 4px 8px; font-size: .72rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-left: 3px solid; cursor: pointer; }
-.week-grid { display: grid; grid-template-columns: repeat(7, minmax(140px, 1fr)); gap: .75rem; overflow-x: auto; }
+.split-wide { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1500px) { .split-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.week-grid { display: grid; grid-template-columns: repeat(7, minmax(110px, 1fr)); gap: .75rem; overflow-x: auto; }
 .week-day { background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius); padding: .75rem; min-height: 260px; }
 .week-day h4 { font-size: .9rem; margin-bottom: .6rem; }
 .week-day.today { border-color: var(--green-600); box-shadow: 0 0 0 2px rgba(22, 163, 74, .15); }

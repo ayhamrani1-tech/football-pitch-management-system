@@ -1,6 +1,6 @@
 {
   "title": "Football Pitch Management System",
-  "subtitle": "Software Requirements, BDD Specification and Testing Report",
+  "subtitle": "Project Report: Requirements, Design, Implementation and Testing",
   "course": "[Course name and code - e.g. Software Engineering / Software Testing]",
   "university": "[University name]",
   "department": "[Faculty / Department]",
@@ -20,6 +20,30 @@
       "cause": "PitchService.isRequestedSlotFree called the transactional BookingService.quote; a business exception thrown inside that call marked the surrounding read transaction as rollback-only, so committing the search failed even though the exception had been handled.",
       "fix": "BookingService.quote is declared with noRollbackFor = ApiException.class, so an expected business rejection no longer poisons the caller's transaction. Regression tests: EP-05-09 and EP-10-09 (quote for an occupied slot).",
       "status": "Fixed and verified"
+    },
+    {
+      "id": "DEF-02",
+      "title": "Dashboard did not show bookings per status",
+      "found_by": "Requirement review of the administration dashboard",
+      "cause": "The dashboard returned totals, today's and upcoming bookings but no counts for pending, confirmed, completed, cancelled and rejected bookings, and no count of payments awaiting verification.",
+      "fix": "DashboardDto and DashboardService return the per-status counts and the PENDING_VERIFICATION payment count from the database; the admin page shows them. Regression test: DemoDataSeederIntegrationTest compares every figure with the database rows.",
+      "status": "Fixed and verified"
+    },
+    {
+      "id": "DEF-03",
+      "title": "Home page showed hard-coded opening hours",
+      "found_by": "Manual browser check of the home page",
+      "cause": "index.html contained the fixed text '08:00-23:00, open 7 days a week', which did not match the configured working hours (for example a later opening on Friday).",
+      "fix": "GET /api/public/info returns the working hours and the home page computes the displayed range and number of open days from them. Regression test: BookingEngineEdgeCaseTest checks that a closed day appears in the public information.",
+      "status": "Fixed and verified"
+    },
+    {
+      "id": "DEF-04",
+      "title": "Horizontal overflow at tablet and laptop widths",
+      "found_by": "Manual browser check (home page 16 px wider than the viewport at about 780 px; admin schedule, hours and audit-log tables clipped or scrolling at 1280 px)",
+      "cause": "A two-column grid nested inside another two-column grid could not shrink its feature cards below the width of their longest word; the admin week grid used 140 px minimum columns and the admin pages placed wide tables side by side.",
+      "fix": "The nested grid collapses to one column below 1000 px and feature text may wrap; week-grid columns may shrink to 110 px; side-by-side admin panels stack below 1500 px.",
+      "status": "Fixed and verified"
     }
   ],
   "manual_verifications": [
@@ -32,6 +56,16 @@
       "title": "End-to-end customer and administrator flows in the browser",
       "description": "Registration, login, browsing, slot selection, booking, cancellation, staff confirmation, payment confirmation, blocked time and reports exercised through the HTML/JavaScript frontend on http://localhost:8080.",
       "result": "All flows completed successfully against PostgreSQL."
+    },
+    {
+      "title": "Persistence across an application restart (PostgreSQL 18.6)",
+      "description": "A booking was created through the customer portal, the application was stopped and started again, and the booking was looked up again through the portal and the API.",
+      "result": "Booking FP-261125-7XPF9 was still present after the restart with the same pitch, time, status (PENDING), price (40.00 JOD), payment status (UNPAID) and notes; it was then cancelled and remains stored as CANCELLED."
+    },
+    {
+      "title": "Dashboard figures against the live database",
+      "description": "The administration dashboard of the running application was compared with the per-status totals returned by the booking search API and with the payment list of the payments API.",
+      "result": "All figures matched: 323 bookings = 30 pending + 62 confirmed + 184 completed + 38 cancelled + 9 rejected (same totals from the booking search per status); 6 payments awaiting verification; paid revenue 15,200.13 JOD equal to the sum of the PAID amounts among the 323 payment records."
     }
   ]
 }

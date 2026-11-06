@@ -15,7 +15,7 @@ import content  # noqa: E402
 import render_md  # noqa: E402
 from results import ROOT, load  # noqa: E402
 
-REPORT_NAME = "Football_Pitch_Management_System_Testing_Report"
+REPORT_NAME = "Football_Pitch_Management_System_Report"
 
 
 def main() -> int:
@@ -28,7 +28,7 @@ def main() -> int:
     print(f"Results source : {res.source}")
     print(f"Test run       : {res.run_info.get('executed', 'Not Run')}")
     cfg = content.load_config()
-    header = f"{cfg['title']} \u2014 Testing Report"
+    header = f"{cfg['title']} \u2014 Project Report"
     footer = cfg["course"] if not cfg["course"].startswith("[") else "Software Engineering Project"
 
     docs = ROOT / "docs"

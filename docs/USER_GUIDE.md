@@ -66,7 +66,7 @@ Log in with an administrator or employee account. Employees only see the section
 
 | Section | What you can do |
 |---|---|
-| Dashboard | Totals for pitches, bookings, customers and revenue; today's schedule; recent bookings |
+| Dashboard | Paid revenue; total, today's and upcoming reservations; pending, confirmed, completed and cancelled/rejected counts; payments awaiting verification; customers; active and deactivated pitches; today's schedule; recent bookings. All figures are calculated from the database when the page loads |
 | Pitches | Create, edit, activate/deactivate and delete pitches; upload or remove images (JPEG/PNG/WEBP, max 5 MB, up to 8 per pitch) |
 | Bookings | Search and filter; confirm, reject, cancel, complete or reschedule a booking |
 | Schedule | Calendar of bookings and blocked periods per day and pitch; edit facility working hours |

@@ -10,6 +10,7 @@ import com.fpms.dto.PitchDtos.PitchFilter;
 import com.fpms.dto.PitchDtos.PitchSummaryDto;
 import com.fpms.service.BookingService;
 import com.fpms.service.PitchService;
+import com.fpms.service.ScheduleService;
 import com.fpms.service.SettingsService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,11 +33,14 @@ public class PublicController {
     private final PitchService pitchService;
     private final BookingService bookingService;
     private final SettingsService settingsService;
+    private final ScheduleService scheduleService;
 
-    public PublicController(PitchService pitchService, BookingService bookingService, SettingsService settingsService) {
+    public PublicController(PitchService pitchService, BookingService bookingService, SettingsService settingsService,
+                            ScheduleService scheduleService) {
         this.pitchService = pitchService;
         this.bookingService = bookingService;
         this.settingsService = settingsService;
+        this.scheduleService = scheduleService;
     }
 
     @GetMapping("/api/pitches")
@@ -79,6 +83,7 @@ public class PublicController {
         info.put("phone", s.getOrDefault("facility.phone", ""));
         info.put("address", s.getOrDefault("facility.address", ""));
         info.put("policy", settingsService.getPolicy().toDto());
+        info.put("workingHours", scheduleService.workingHours());
         info.put("sizes", Arrays.stream(PitchSize.values())
                 .map(p -> Map.of("value", p.name(), "label", p.getLabel(), "minPlayers", p.getMinPlayers())).toList());
         info.put("surfaces", SurfaceType.values());

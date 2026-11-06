@@ -1,5 +1,5 @@
 @echo off
-rem Builds docs\submission\Football_Pitch_Management_System_Testing_Report.(pdf|docx|md) and the generated docs
+rem Builds docs\submission\Football_Pitch_Management_System_Report.(pdf|docx|md) and the generated docs
 rem from the results of the last test run. Run scripts\generate-coverage.bat first for fresh results.
 setlocal
 cd /d "%~dp0.."

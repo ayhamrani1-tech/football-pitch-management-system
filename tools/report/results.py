@@ -238,6 +238,8 @@ def _category(name: str) -> str:
         return "white-box"
     if name.endswith("CucumberSuite"):
         return "bdd"
+    if ".e2e." in name:
+        return "e2e"
     return "supporting"
 
 

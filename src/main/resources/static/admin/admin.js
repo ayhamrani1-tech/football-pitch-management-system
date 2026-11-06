@@ -90,11 +90,14 @@ async function renderDashboard() {
         ${stat("Revenue (paid)", fmtMoney(d.revenue, d.currency), "Confirmed payments, excl. refunds", "💰", "accent")}
         ${stat("Total reservations", d.totalBookings, `${d.pendingBookings} awaiting confirmation`, "📅")}
         ${stat("Today's reservations", d.todaysBookings, fmtDate(todayIso()), "⚽")}
-        ${stat("Upcoming", d.upcomingBookings, "Pending + confirmed", "⏭️")}
-        ${stat("Total pitches", d.totalPitches, `${d.activePitches} available for booking`, "🏟️")}
-        ${stat("Available pitches", d.activePitches, `${d.totalPitches - d.activePitches} deactivated`, "✅")}
-        ${stat("Cancelled", d.cancelledBookings, "All time", "↩️")}
+        ${stat("Upcoming", d.upcomingBookings, "Pending + confirmed, not yet started", "⏭️")}
+        ${stat("Pending", d.pendingBookings, "Awaiting staff confirmation", "⏳")}
+        ${stat("Confirmed", d.confirmedBookings, "Accepted by staff", "✅")}
+        ${stat("Completed", d.completedBookings, "Played", "🏁")}
+        ${stat("Cancelled / rejected", d.cancelledBookings + d.rejectedBookings, `${d.cancelledBookings} cancelled, ${d.rejectedBookings} rejected`, "↩️")}
+        ${stat("Payments to verify", d.paymentsAwaitingVerification, "Manual transfers reported by customers", "🧾")}
         ${stat("Customers", d.totalCustomers, "Registered accounts", "👥")}
+        ${stat("Pitches", d.totalPitches, `${d.activePitches} active, ${d.totalPitches - d.activePitches} deactivated`, "🏟️")}
       </div>
       <div class="grid grid-2" style="margin-top:1.5rem">
         <div class="card"><div class="card-title">Today's schedule</div>${bookingTable(d.todaysSchedule, { compact: true, empty: "No reservations today" })}</div>
@@ -382,7 +385,7 @@ async function renderAvailability() {
         pitches(),
     ]);
     view.innerHTML = `
-      <div class="grid grid-2" style="align-items:start">
+      <div class="grid split-wide" style="align-items:start">
         <form class="card" id="wh-form">
           <div class="card-title">Facility working days &amp; hours</div>
           <p class="muted small">Bookings are only accepted inside these hours (intersected with each pitch's own hours). Uncheck a day to close the facility on that weekday.</p>
@@ -875,7 +878,7 @@ async function renderReports() {
 async function renderSettings() {
     const [settings, audit] = await Promise.all([api("/api/admin/settings"), api("/api/admin/audit-logs")]);
     view.innerHTML = `
-      <div class="grid grid-2" style="align-items:start">
+      <div class="grid split-wide" style="align-items:start">
         <form class="card" id="settings-form">
           <div class="card-title">System policies</div>
           ${settings.map((s) => `<div class="field"><label>${esc(s.description || s.key)} <span class="muted small">(${esc(s.key)})</span></label>

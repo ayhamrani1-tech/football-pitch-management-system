@@ -21,8 +21,9 @@ public final class AdminDtos {
     }
 
     public record DashboardDto(long totalPitches, long activePitches, long totalBookings, long todaysBookings,
-                               long upcomingBookings, long pendingBookings, long cancelledBookings,
-                               long totalCustomers, BigDecimal revenue, String currency,
+                               long upcomingBookings, long pendingBookings, long confirmedBookings,
+                               long completedBookings, long cancelledBookings, long rejectedBookings,
+                               long paymentsAwaitingVerification, long totalCustomers, BigDecimal revenue, String currency,
                                List<BookingDtos.BookingDto> todaysSchedule,
                                List<BookingDtos.BookingDto> recentBookings) {
     }

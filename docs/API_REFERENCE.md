@@ -49,7 +49,7 @@ Every error uses the same body:
 | GET | `/api/pitches/{id}` | - | Pitch details, images, facilities, applicable pricing rules |
 | GET | `/api/pitches/{id}/availability` | `date` | Opening hours of that day (`open` = false when closed) and its slots with status AVAILABLE, BOOKED, BLOCKED or PAST and price |
 | GET | `/api/pitches/{id}/quote` | `date`, `startTime`, `duration` | Price breakdown (base, adjustment, total, applied rules, currency) |
-| GET | `/api/public/info` | - | Facility name/contact, booking policy, sizes, surfaces, facilities |
+| GET | `/api/public/info` | - | Facility name/contact, booking policy, sizes, surfaces, facilities, working hours per weekday (`workingHours`: `day`, `open`, `openTime`, `closeTime`) |
 
 ## Customer
 
@@ -74,7 +74,7 @@ Every error uses the same body:
 
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| GET | `/dashboard` | VIEW_BOOKINGS | Pitch, booking, customer and revenue totals, today's schedule, recent bookings |
+| GET | `/dashboard` | VIEW_BOOKINGS | `totalPitches`, `activePitches`, `totalBookings`, `todaysBookings`, `upcomingBookings`, `pendingBookings`, `confirmedBookings`, `completedBookings`, `cancelledBookings`, `rejectedBookings`, `paymentsAwaitingVerification`, `totalCustomers`, `revenue` (sum of PAID payments), `currency`, `todaysSchedule`, `recentBookings` |
 | GET | `/pitches`, `/pitches/{id}` | Staff | Includes inactive pitches |
 | POST / PUT | `/pitches`, `/pitches/{id}` | ADMIN | `PitchRequest` (name, description, location, size, surface, capacity, hourlyPrice, openTime, closeTime, facilities, active) |
 | PATCH | `/pitches/{id}/status` | ADMIN | `{enabled}` activate / deactivate |

@@ -14,10 +14,11 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import cm
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas as rl_canvas
-from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame, KeepTogether, NextPageTemplate,
+from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame, Image, KeepTogether, NextPageTemplate,
                                 PageBreak, PageTemplate, Paragraph, Spacer, Table, TableStyle, XPreformatted)
 from reportlab.platypus.tableofcontents import TableOfContents
 
@@ -337,6 +338,92 @@ class ArchitectureFigure(Flowable):
         d.drawOn(self.canv, 0, 0)
 
 
+class ErdFigure(Flowable):
+    """Entity-relationship diagram drawn from the entity grid and relation list of the document model."""
+    COLS = 3
+    HEADER_H = 0.55 * cm
+    LINE_H = 0.37 * cm
+    ROW_GAP = 1.6 * cm
+
+    def __init__(self, width: float, data: dict):
+        super().__init__()
+        self.width = width
+        self.entities = data["entities"]
+        self.relations = data["relations"]
+        rows = max(r for _, r, _ in self.entities.values()) + 1
+        self.row_h = [self.HEADER_H + self.LINE_H * max(len(f) for _, r, f in self.entities.values() if r == row) + 0.15 * cm
+                      for row in range(rows)]
+        self.height = sum(self.row_h) + self.ROW_GAP * (rows - 1)
+        self.box_w = width * 0.285
+        self.col_gap = (width - self.COLS * self.box_w) / (self.COLS - 1)
+
+    def wrap(self, *args):
+        return self.width, self.height
+
+    def box(self, name: str) -> tuple:
+        col, row, fields = self.entities[name]
+        x = col * (self.box_w + self.col_gap)
+        top = self.height - sum(self.row_h[:row]) - self.ROW_GAP * row
+        h = self.HEADER_H + self.LINE_H * len(fields) + 0.15 * cm
+        return x, top - h, self.box_w, h
+
+    @staticmethod
+    def edge_point(rect: tuple, tx: float, ty: float) -> tuple:
+        x, y, w, h = rect
+        cx, cy = x + w / 2, y + h / 2
+        dx, dy = tx - cx, ty - cy
+        scale = min(w / 2 / abs(dx) if dx else float("inf"), h / 2 / abs(dy) if dy else float("inf"))
+        return cx + dx * scale, cy + dy * scale
+
+    def draw(self):
+        d = Drawing(self.width, self.height)
+        for a, b, card_a, card_b, _ in self.relations:
+            ra, rb = self.box(a), self.box(b)
+            ca = (ra[0] + ra[2] / 2, ra[1] + ra[3] / 2)
+            cb = (rb[0] + rb[2] / 2, rb[1] + rb[3] / 2)
+            pa, pb = self.edge_point(ra, *cb), self.edge_point(rb, *ca)
+            d.add(Line(pa[0], pa[1], pb[0], pb[1], strokeColor=NAVY, strokeWidth=0.9))
+            length = max(((pb[0] - pa[0]) ** 2 + (pb[1] - pa[1]) ** 2) ** 0.5, 1)
+            ux, uy = (pb[0] - pa[0]) / length, (pb[1] - pa[1]) / length
+            nx, ny = (-uy, ux) if ux >= 0 else (uy, -ux)
+            horizontal = abs(ux) > 0.9
+            for (px, py), sign, text in ((pa, 1, card_a), (pb, -1, card_b)):
+                if horizontal:
+                    lx, ly = px + sign * ux * 0.12 * cm, py + (0.2 * cm if sign > 0 else -0.42 * cm)
+                    anchor = "start" if sign * ux > 0 else "end"
+                else:
+                    lx, ly = px + sign * ux * 0.5 * cm + nx * 0.22 * cm, py + sign * uy * 0.5 * cm + ny * 0.22 * cm
+                    anchor = "middle"
+                d.add(String(lx, ly - 2.5, text, fontName=SANS_B, fontSize=6.8, fillColor=ACCENT, textAnchor=anchor))
+        for name, (_, _, fields) in self.entities.items():
+            x, y, w, h = self.box(name)
+            standalone = name.startswith("(")
+            d.add(Rect(x, y, w, h, fillColor=colors.white, strokeColor=NAVY, strokeWidth=0.8,
+                       strokeDashArray=[3, 2] if standalone else None))
+            d.add(Rect(x, y + h - self.HEADER_H, w, self.HEADER_H, fillColor=GRID if standalone else NAVY, strokeColor=NAVY,
+                       strokeWidth=0.8))
+            d.add(String(x + w / 2, y + h - self.HEADER_H + 0.17 * cm, name, fontName=SANS_B, fontSize=7.6,
+                         fillColor=NAVY if standalone else colors.white, textAnchor="middle"))
+            for i, f in enumerate(fields):
+                key = f.split(" ", 1)[0] if f.startswith(("PK", "FK")) else ""
+                fy = y + h - self.HEADER_H - (i + 1) * self.LINE_H + 0.06 * cm
+                if key:
+                    d.add(String(x + 0.15 * cm, fy, key, fontName=SANS_B, fontSize=6.3, fillColor=ACCENT))
+                    d.add(String(x + 1.15 * cm, fy, f[len(key) + 1:], fontName=SANS, fontSize=6.9, fillColor=colors.black))
+                else:
+                    d.add(String(x + (0.15 * cm if standalone else 1.15 * cm), fy, f, fontName=SANS, fontSize=6.9,
+                                 fillColor=colors.black))
+        d.drawOn(self.canv, 0, 0)
+
+
+def screenshot(path: str, width: float, max_height: float) -> Image:
+    iw, ih = ImageReader(path).getSize()
+    scale = min(width / iw, max_height / ih)
+    img = Image(path, width=iw * scale, height=ih * scale)
+    img.hAlign = "CENTER"
+    return img
+
+
 def coverage_chart(data: dict, width: float) -> Drawing:
     packages = data["packages"]
     height = max(6 * cm, (len(packages) * 0.95 + 2.2) * cm)
@@ -462,6 +549,15 @@ def render(blocks: list, out_path: Path, header_title: str, footer_text: str) ->
                 story.append(KeepTogether([ArchitectureFigure(width), Spacer(1, 4), Paragraph(inline(b.caption), ST["caption"])]))
             elif b.kind == "coverage":
                 story.append(KeepTogether([coverage_chart(b.data, width), Paragraph(inline(b.caption), ST["caption"])]))
+            elif b.kind == "erd":
+                story.append(KeepTogether([ErdFigure(width, b.data), Spacer(1, 4), Paragraph(inline(b.caption), ST["caption"])]))
+            elif b.kind == "image":
+                img = screenshot(b.data["path"], width, 10.5 * cm)
+                frame = Table([[img]], colWidths=[img.drawWidth + 2], hAlign="CENTER",
+                              style=TableStyle([("BOX", (0, 0), (-1, -1), 0.5, GRID),
+                                                ("LEFTPADDING", (0, 0), (-1, -1), 1), ("RIGHTPADDING", (0, 0), (-1, -1), 1),
+                                                ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)]))
+                story.append(KeepTogether([frame, Paragraph(inline(b.caption), ST["caption"])]))
             story.append(Spacer(1, 8))
 
     doc.multiBuild(story, canvasmaker=NumberedCanvas)

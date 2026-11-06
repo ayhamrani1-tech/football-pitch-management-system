@@ -1,6 +1,6 @@
 # Coverage Report
 
-_Generated from target/site/jacoco/jacoco.csv of the last run (2026-11-06 18:33). Do not edit by hand._
+_Generated from target/site/jacoco/jacoco.csv of the last run (2026-11-06 18:57). Do not edit by hand._
 
 ## Overall coverage
 
@@ -8,11 +8,11 @@ _Generated from target/site/jacoco/jacoco.csv of the last run (2026-11-06 18:33)
 
 | Counter | Covered | Missed | Total | Coverage |
 |---|---|---|---|---|
-| Instruction | 13,235 | 418 | 13,653 | 96.9% |
-| Branch | 1,139 | 89 | 1,228 | 92.8% |
-| Line | 2,205 | 58 | 2,263 | 97.4% |
-| Complexity | 991 | 125 | 1,116 | 88.8% |
-| Method | 462 | 36 | 498 | 92.8% |
+| Instruction | 13,357 | 334 | 13,691 | 97.6% |
+| Branch | 1,140 | 88 | 1,228 | 92.8% |
+| Line | 2,223 | 46 | 2,269 | 98.0% |
+| Complexity | 994 | 122 | 1,116 | 89.1% |
+| Method | 464 | 34 | 498 | 93.2% |
 
 ## Threshold verification
 
@@ -20,7 +20,7 @@ _Generated from target/site/jacoco/jacoco.csv of the last run (2026-11-06 18:33)
 
 | Metric | Required | Achieved | Status |
 |---|---|---|---|
-| Line coverage | >= 80% | 97.4% | Met |
+| Line coverage | >= 80% | 98.0% | Met |
 | Branch coverage | >= 75% | 92.8% | Met |
 
 ## Coverage by package
@@ -34,8 +34,8 @@ _Generated from target/site/jacoco/jacoco.csv of the last run (2026-11-06 18:33)
 | com.fpms.dto | 51 | 50/51 | 98.0% | 0/0 | n/a |
 | com.fpms.exception | 3 | 24/38 | 63.2% | 1/2 | 50.0% |
 | com.fpms.security | 5 | 103/103 | 100.0% | 56/58 | 96.6% |
-| com.fpms.service | 23 | 1524/1537 | 99.2% | 942/1001 | 94.1% |
-| com.fpms.web | 4 | 91/117 | 77.8% | 17/28 | 60.7% |
+| com.fpms.service | 23 | 1529/1541 | 99.2% | 943/1001 | 94.2% |
+| com.fpms.web | 4 | 104/119 | 87.4% | 17/28 | 60.7% |
 
 | Package | Line % | Branch % |
 |---|---|---|
@@ -44,10 +44,10 @@ _Generated from target/site/jacoco/jacoco.csv of the last run (2026-11-06 18:33)
 | dto | 98.0 | 0.0 |
 | exception | 63.2 | 50.0 |
 | security | 100.0 | 96.6 |
-| service | 99.2 | 94.1 |
-| web | 77.8 | 60.7 |
+| service | 99.2 | 94.2 |
+| web | 87.4 | 60.7 |
 
-_Figure 25-1: Line and branch coverage per package_
+_Line and branch coverage per package_
 
 _The full interactive report (per class, per method, with highlighted source lines) is produced at target/site/jacoco/index.html by the same build. The figures above are copied from target/site/jacoco/jacoco.csv of the reported run._
 
@@ -65,5 +65,5 @@ _The full interactive report (per class, per method, with highlighted source lin
 | service.PricingService | 113/113 | 88/94 | 6 |
 | config.CoreConfig | 6/7 | 4/8 | 4 |
 | service.ScheduleService | 147/147 | 96/100 | 4 |
-| service.BookingService | 265/268 | 126/130 | 4 |
+| service.BookingService | 266/268 | 127/130 | 3 |
 | domain.PricingRule | 11/11 | 7/10 | 3 |

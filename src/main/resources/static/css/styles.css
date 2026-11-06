@@ -319,6 +319,7 @@ td .actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 
 /* ---------------------------------------------------------------- features & footer */
 .feature { display: flex; gap: 1rem; }
+.feature > div { min-width: 0; overflow-wrap: break-word; }
 .feature .icon { width: 48px; height: 48px; border-radius: 14px; background: var(--green-100); display: grid; place-items: center; font-size: 1.4rem; flex: none; }
 .steps { counter-reset: step; }
 .step { position: relative; padding-left: 3.5rem; }
@@ -348,6 +349,7 @@ td .actions { display: flex; gap: .4rem; flex-wrap: wrap; }
     .search-panel { grid-template-columns: 1fr 1fr; }
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 .grid-2 { grid-template-columns: 1fr; }
     .auth-wrap { grid-template-columns: 1fr; }
     .auth-side { display: none; }
 }

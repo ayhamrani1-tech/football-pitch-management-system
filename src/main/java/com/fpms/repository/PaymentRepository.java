@@ -17,6 +17,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Query("select coalesce(sum(p.amount), 0) from Payment p where p.status = com.fpms.domain.PaymentStatus.PAID")
     BigDecimal sumPaidRevenue();
 
+    long countByStatus(PaymentStatus status);
+
     @Query("""
             select p from Payment p join fetch p.booking b join fetch b.pitch join fetch b.customer
             where (:status is null or p.status = :status)

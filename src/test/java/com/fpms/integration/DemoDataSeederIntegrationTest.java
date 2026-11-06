@@ -127,6 +127,20 @@ class DemoDataSeederIntegrationTest extends ApiTestSupport {
 
         Res dashboard = get("/api/admin/dashboard", admin);
         assertEquals(200, dashboard.status());
+        List<Row> rows = rows();
+        Map<BookingStatus, Long> byStatus = rows.stream().collect(Collectors.groupingBy(Row::status, Collectors.counting()));
+        assertEquals(rows.size(), dashboard.body().path("totalBookings").asLong());
+        assertEquals(byStatus.getOrDefault(BookingStatus.PENDING, 0L), dashboard.body().path("pendingBookings").asLong());
+        assertEquals(byStatus.getOrDefault(BookingStatus.CONFIRMED, 0L), dashboard.body().path("confirmedBookings").asLong());
+        assertEquals(byStatus.getOrDefault(BookingStatus.COMPLETED, 0L), dashboard.body().path("completedBookings").asLong());
+        assertEquals(byStatus.getOrDefault(BookingStatus.CANCELLED, 0L), dashboard.body().path("cancelledBookings").asLong());
+        assertEquals(byStatus.getOrDefault(BookingStatus.REJECTED, 0L), dashboard.body().path("rejectedBookings").asLong());
+        assertEquals(rows.stream().filter(r -> r.payment() == PaymentStatus.PENDING_VERIFICATION).count(),
+                dashboard.body().path("paymentsAwaitingVerification").asLong());
+        java.math.BigDecimal paid = rows.stream().filter(r -> r.payment() == PaymentStatus.PAID)
+                .map(Row::paymentAmount).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        assertEquals(0, paid.compareTo(dashboard.body().path("revenue").decimalValue()),
+                "dashboard revenue equals the sum of PAID payment records");
 
         Res customers = get("/api/admin/customers", admin);
         assertEquals(200, customers.status());

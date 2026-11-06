@@ -235,6 +235,27 @@ def render(blocks: list, out_path: Path, header_title: str, footer_text: str) ->
                     cell = table.add_row().cells[0]
                     add_runs(cell.paragraphs[0], layer, size=9.5)
                     shade(cell, "EEF3F8")
+            elif b.kind == "erd":
+                table = doc.add_table(rows=1, cols=2)
+                table.style = "Table Grid"
+                for i, h in enumerate(("Table", "Main columns")):
+                    add_runs(table.rows[0].cells[i].paragraphs[0], f"**{h}**", size=8.5)
+                for name, (_, _, fields) in b.data["entities"].items():
+                    cells = table.add_row().cells
+                    add_runs(cells[0].paragraphs[0], f"**{name}**", size=8.5)
+                    add_runs(cells[1].paragraphs[0], ", ".join(fields), size=8.5)
+                doc.add_paragraph()
+                table = doc.add_table(rows=1, cols=4)
+                table.style = "Table Grid"
+                for i, h in enumerate(("From", "Relationship", "To", "Cardinality")):
+                    add_runs(table.rows[0].cells[i].paragraphs[0], f"**{h}**", size=8.5)
+                for a, rel_b, card_a, card_b, meaning in b.data["relations"]:
+                    cells = table.add_row().cells
+                    for i, v in enumerate((a, meaning, rel_b, f"{card_a} : {card_b}")):
+                        add_runs(cells[i].paragraphs[0], v, size=8.5)
+            elif b.kind == "image":
+                doc.add_picture(b.data["path"], width=Cm(min(width_cm, 16.0)))
+                doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
             elif b.kind == "coverage":
                 table = doc.add_table(rows=1, cols=3)
                 table.style = "Table Grid"
