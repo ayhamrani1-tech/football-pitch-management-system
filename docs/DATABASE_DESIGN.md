@@ -54,7 +54,7 @@ audit_logs, working_hours, system_settings (stand-alone)
 
 ## Preventing double bookings
 
-Three independent layers make overlapping reservations impossible:
+Three layers prevent overlapping reservations:
 
 1. **Overlap query** - `AvailabilityService` refuses a request when an active booking (PENDING, CONFIRMED or
    COMPLETED) on the same pitch satisfies `existing.start < new.end AND existing.end > new.start`. Bookings that merely

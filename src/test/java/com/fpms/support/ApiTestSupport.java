@@ -28,8 +28,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
@@ -78,10 +81,6 @@ public abstract class ApiTestSupport {
 
         public String code() {
             return text("code");
-        }
-
-        public String message() {
-            return text("message");
         }
     }
 
@@ -236,7 +235,7 @@ public abstract class ApiTestSupport {
         });
     }
 
-    private static final java.util.concurrent.atomic.AtomicInteger REF_SEQ = new java.util.concurrent.atomic.AtomicInteger();
+    private static final AtomicInteger REF_SEQ = new AtomicInteger();
 
     protected long bookingId(String reference) {
         return bookingRepository.findByReference(reference).orElseThrow().getId();
@@ -268,7 +267,7 @@ public abstract class ApiTestSupport {
         req.put("password", "Employee1");
         req.put("role", "EMPLOYEE");
         req.put("jobTitle", "Tester");
-        req.put("permissions", java.util.List.of(permissions));
+        req.put("permissions", List.of(permissions));
         Res r = post("/api/admin/employees", admin(), req);
         if (r.status() != 201) {
             throw new IllegalStateException("Employee setup failed: " + r.raw());
@@ -297,7 +296,7 @@ public abstract class ApiTestSupport {
             sb.append(" - ").append(b.get("code").asText()).append(": ").append(b.get("message").asText());
             JsonNode fe = b.get("fieldErrors");
             if (fe != null && !fe.isEmpty()) {
-                java.util.List<String> names = new java.util.ArrayList<>();
+                List<String> names = new ArrayList<>();
                 fe.fieldNames().forEachRemaining(names::add);
                 sb.append(" [fields: ").append(String.join(", ", names)).append(']');
             }

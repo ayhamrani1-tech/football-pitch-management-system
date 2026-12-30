@@ -32,7 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Booking-engine edge cases against one existing booking (Falcon Arena, Tue 2026-11-10 18:00-19:30),
- * plus availability restoration, staff rescheduling and concurrent requests for different overlapping windows.
+ * plus availability restoration, staff rescheduling, concurrent requests for different overlapping windows,
+ * concurrent facility closures and the PostgreSQL exclusion constraint.
  */
 @DisplayName("Booking engine - overlap matrix, availability restoration and concurrency")
 class BookingEngineEdgeCaseTest extends ApiTestSupport {

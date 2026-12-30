@@ -1,6 +1,6 @@
 @echo off
 rem Builds docs\submission\Football_Pitch_Management_System_Final_Report.pdf and .md only.
-rem Run scripts\generate-coverage.bat first. Use --check to verify without writing files.
+rem Run mvnw.cmd clean verify first. Use --check to verify without writing files.
 setlocal
 cd /d "%~dp0.."
 where python >nul 2>nul

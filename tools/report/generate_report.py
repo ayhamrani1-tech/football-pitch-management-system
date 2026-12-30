@@ -55,16 +55,15 @@ def main() -> int:
     try:
         res, records = load_fresh()
         report = final_content.build_report(res)
-        markdown = render_md.render_blocks(report, numbered=False)
+        markdown = render_md.render_blocks(report)
         pdf = io.BytesIO()
-        render_pdf.render(report, pdf, final_content.TITLE, "Requirements, BDD and Test Evidence",
-                          numbered=False, all_landscape=True)
+        render_pdf.render(report, pdf, final_content.TITLE, "Requirements, BDD and Test Evidence")
         rendered = pdf.getvalue()
         require(rendered.startswith(b"%PDF-") and rendered.rstrip().endswith(b"%%EOF"), "ReportLab produced an invalid PDF")
         require(markdown.count("\n```gherkin\n") == 20, "Markdown does not contain all 20 real Gherkin sources")
     except (EvidenceError, KeyError, TypeError, json.JSONDecodeError, ParseError, OSError) as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
-        print(r"Run scripts\generate-coverage.bat and keep the artifacts from that one run.", file=sys.stderr)
+        print(r"Run mvnw.cmd clean verify and keep the artifacts from that one run.", file=sys.stderr)
         return 1
 
     totals = res.suite_totals()

@@ -64,7 +64,6 @@ p { margin: 0 0 1em; }
 .small { font-size: .875rem; }
 .center { text-align: center; }
 .hidden { display: none !important; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .stack > * + * { margin-top: 1rem; }
 .row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .row.between { justify-content: space-between; }

@@ -322,7 +322,7 @@ export async function refreshUnread() {
         const { count } = await api("/api/notifications/unread-count");
         el.textContent = count;
         el.classList.toggle("hidden", count === 0);
-    } catch { /* ignore */ }
+    } catch { /* the unread badge is optional */ }
 }
 
 export function renderFooter() {

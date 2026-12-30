@@ -1,8 +1,8 @@
 # Functional Requirements
 
-_Generated from tools/report/requirements.json, the same catalogue used for the submission report. Edit that file and rerun scripts\generate-pdf.bat instead of editing this page._
+The same requirements are stored in `tools/report/requirements.json`, which the report generator reads.
 
-**Requirement overview**
+## Overview
 
 | ID | Title | Actor |
 |---|---|---|
@@ -23,7 +23,7 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 | FR-15 | Manage Pitches | Administrator |
 | FR-16 | Manage Booking Requests | Administrator, Employee (MANAGE_BOOKINGS / VIEW_BOOKINGS) |
 | FR-17 | Working Hours and Schedules | Administrator, Employee (MANAGE_SCHEDULE / VIEW_SCHEDULE) |
-| FR-18 | Maintenance and Blocked Time | Administrator, Employee (MANAGE_SCHEDULE) |
+| FR-18 | Maintenance and Blocked Time | Administrator, Employee (MANAGE_SCHEDULE / VIEW_SCHEDULE) |
 | FR-19 | Payments | Customer, Administrator, Employee (CONFIRM_PAYMENTS) |
 | FR-20 | Reports | Administrator, Employee (VIEW_REPORTS) |
 
@@ -41,7 +41,7 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- Full name: 2-100 characters; letters, spaces, apostrophes, dots and hyphens only.
+- Full name: 2-100 characters, starts with a letter; letters, spaces, apostrophes, dots and hyphens only.
 - Email: valid format, at most 120 characters, unique (case-insensitive).
 - Phone: 7-15 digits, optional leading +, spaces and dashes allowed.
 - Password: 8-64 characters containing at least one letter and one digit; confirmation must match.
@@ -68,10 +68,10 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 ### Business rules
 
 - Email comparison is case-insensitive.
-- Blank email or password is rejected with CREDENTIALS_REQUIRED.
-- 5 failed attempts lock the account for 15 minutes (HTTP 423 ACCOUNT_LOCKED).
-- Deactivated accounts cannot sign in (HTTP 403).
-- Revoked, expired, tampered or disabled-user tokens are rejected with HTTP 401.
+- Missing or blank email and missing or empty password are rejected with CREDENTIALS_REQUIRED.
+- By default the fifth consecutive failure starts a 15-minute lock and still returns HTTP 401; subsequent login attempts during the lock return HTTP 423 ACCOUNT_LOCKED.
+- Deactivated accounts cannot sign in (HTTP 403 for otherwise valid credentials).
+- Revoked, expired, invalid or disabled-user tokens do not authenticate.
 
 ### Implementation
 
@@ -94,15 +94,15 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- City at most 60 characters; preferred position at most 30 characters; blank optional values are stored as empty.
-- Date of birth must give an age between 10 and 100 years and cannot be in the future.
-- Password change requires the correct current password; the new password follows the registration rules and must differ from the current one.
+- The updated name and phone must pass registration field validation. Trimmed city and preferred position have maxima of 60 and 30 characters; blank optional text is stored as null.
+- If supplied, date of birth must give an age between 10 and 100 years and cannot be in the future.
+- Password change requires the correct current password; the new password follows the registration rules, must differ from the current one, and must match its confirmation.
 
 ### Implementation
 
 - CustomerController.profile/updateProfile/changePassword
-- ProfileService
-- ValidationRules.validateProfile
+- ProfileService.get/update/validateProfile/changePassword
+- ValidationRules.validateName/validatePhone/validatePassword
 
 ## FR-04 Browse Available Pitches
 
@@ -113,18 +113,19 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Preconditions
 
-- At least one pitch exists. No sign-in is required.
+- No sign-in is required; the active pitch list may be empty.
 
 ### Business rules
 
 - Inactive pitches are never listed publicly.
-- Dates before today or more than 30 days ahead have no bookable slots.
+- Dates before today or beyond the configured advance window (30 days by default) have no bookable slots.
 - Pitches are sorted by name.
 
 ### Implementation
 
 - PublicController.browse
 - PitchService.browse
+- AvailabilityService.availability
 - DtoMapper.pitchSummary
 
 ## FR-05 Search and Filter Pitches
@@ -132,7 +133,7 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 | Field | Value |
 |---|---|
 | **Actor(s)** | Visitor, Customer |
-| **Description** | The pitch list can be narrowed by free text (name, location or description), pitch size, surface type, minimum and maximum hourly price, and by a requested date, start time and duration so that only pitches free at that time are returned. |
+| **Description** | Filter active pitches by free text (name, location or description), pitch size, surface and hourly price. A selected date adds slot counts. A date and start time add requested-slot availability; enable onlyAvailable to exclude pitches that are not available. |
 
 ### Preconditions
 
@@ -140,14 +141,16 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- Prices must be non-negative and minimum price cannot exceed maximum price.
-- A start time or duration requires a date; duration must be 1-480 minutes.
-- Unknown enumeration values (size, surface) are rejected with MALFORMED_REQUEST.
-- Filters are combined with logical AND.
+- Prices must be non-negative; bounds are inclusive and minimum price cannot exceed maximum price.
+- Start time requires a date; a supplied duration also requires a start time and must be 1-480 minutes at the filter-input level.
+- Requested-slot availability additionally applies booking policy (including duration bounds and alignment). If duration is omitted, the requested slot uses the policy minimum.
+- Unknown enumeration values (size, surface) are rejected with MALFORMED_REQUEST. Multiple supplied filters are combined with AND.
 
 ### Implementation
 
+- PublicController.browse
 - PitchService.browse/validateFilter/matchesFilter/isRequestedSlotFree
+- AvailabilityService.validateBooking
 
 ## FR-06 View Pitch Details
 
@@ -158,12 +161,13 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Preconditions
 
-- The pitch exists. Inactive pitches are visible to staff only.
+- The pitch must exist for successful retrieval. Viewing an inactive pitch requires the ADMIN role.
 
 ### Business rules
 
-- Unknown or inactive pitch ids return HTTP 404 to the public.
-- Staff with the admin endpoint can open inactive pitches.
+- Unknown or inactive pitch IDs return HTTP 404 to the public; a non-numeric path ID is malformed.
+- An administrator can open inactive pitches through the admin endpoint.
+- Weekly opening times are the intersection of pitch and facility hours on open days. Windows that only touch have no overlap; details mark the day closed.
 
 ### Implementation
 
@@ -186,15 +190,16 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 ### Business rules
 
 - Effective hours = pitch hours intersected with the facility working hours of that weekday.
-- Slots starting before now + 30 minutes lead time, or more than 30 days ahead, are PAST.
-- Slots overlapping PENDING, CONFIRMED or COMPLETED bookings are BOOKED; slots overlapping maintenance, blocked periods or holidays are BLOCKED.
+- Slots starting before the configured lead time (default 30 minutes) or beyond the advance window (default 30 days) are PAST.
+- For the remaining slots, an occupying PENDING, CONFIRMED or COMPLETED booking takes precedence as BOOKED, followed by an overlapping block as BLOCKED; otherwise the slot is AVAILABLE.
 - On a closed day open=false and no slots are returned.
 
 ### Implementation
 
 - PublicController.availability
 - PitchService.availability
-- AvailabilityService
+- AvailabilityService.availability/operatingWindow
+- PricingService.hourlyRateAt
 
 ## FR-08 Create a Reservation
 
@@ -210,16 +215,17 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- Start time on a 30-minute boundary; duration 60-180 minutes in 30-minute steps.
-- Start at least 30 minutes from now and at most 30 days ahead.
-- The booking must lie within the effective opening hours.
-- Notes at most 500 characters.
+- Start time on a 30-minute boundary; duration in 30-minute steps between the policy minimum and maximum (60-180 minutes by default).
+- The policy controls lead time and the date horizon (default: at least 30 minutes from now and up to 30 days ahead).
+- The booking must lie within the effective opening hours on the same day.
+- Trimmed notes may have at most 500 characters.
 - Staff accounts cannot create customer bookings (HTTP 403).
 
 ### Implementation
 
 - CustomerController.createBooking
-- BookingService.create/validateRules/generateReference
+- BookingService.create/requireBookingInputs/generateReference
+- AvailabilityService.validateBooking/validateRules/checkConflicts
 
 ## FR-09 Calculate Booking Price
 
@@ -235,15 +241,14 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 ### Business rules
 
 - Segment price = hourly rate / 2 x (1 + sum of rule percentages / 100), minimum 0.
-- Rule percentage must be between -90 and +200; time windows must be aligned and ordered; validity dates ordered.
-- The stored booking price equals the quoted price at booking time.
-- Demo rules: Weekend +20% (Fri, Sat), Peak hours +15% (18:00-22:00), Morning saver -20% (Sun-Thu 08:00-12:00).
+- Rule percentage must be between -90 and +200; if supplied, both window times must align and be ordered; validity dates may not be reversed.
+- The quote and stored booking use the same pricing logic; the amount can change if the price or applicable rules change before booking.
 
 ### Implementation
 
 - PublicController.quote
 - BookingService.quote
-- PricingService.calculate/ruleApplies/validateRule
+- PricingService.calculate/ruleApplies/validateRule/createRule/updateRule/deleteRule
 
 ## FR-10 Prevent Overlapping Reservations
 
@@ -265,10 +270,12 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Implementation
 
-- BookingService.create/reschedule/checkConflicts
+- BookingService.create/reschedule
+- AvailabilityService.validateBooking/checkConflicts/overlaps
 - PitchRepository.findByIdForUpdate
 - BookingRepository.findOverlapping
-- V3__booking_overlap_exclusion.sql
+- BlockedTimeRepository.findOverlapping
+- V3__booking_overlap_exclusion.sql (PostgreSQL)
 
 ## FR-11 View Booking History
 
@@ -283,21 +290,22 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- UPCOMING = PENDING or CONFIRMED and not yet ended; PAST = COMPLETED or ended; CANCELLED = CANCELLED or REJECTED.
-- Upcoming bookings are sorted by start time ascending, the others descending.
-- References are matched case-insensitively; another customer's reference returns HTTP 404.
+- CANCELLED and REJECTED are assigned to CANCELLED first; otherwise COMPLETED or ended (end at or before now) are PAST, and the rest are UPCOMING. ALL does not filter these categories.
+- Upcoming bookings are sorted by start time ascending; the other scopes use repository order (start descending).
+- Reference input is trimmed and normalised to uppercase; another customer's reference returns HTTP 404.
 
 ### Implementation
 
 - CustomerController.myBookings/myBooking
-- BookingService.myBookings/myBooking/matchesScope
+- BookingService.myBookings/myBooking/classify/findOwned
+- BookingRepository.findByCustomerId
 
 ## FR-12 Cancel a Booking
 
 | Field | Value |
 |---|---|
 | **Actor(s)** | Customer |
-| **Description** | A customer cancels an own PENDING or CONFIRMED booking up to the cancellation deadline (24 hours before the start) with an optional reason. The slot is released immediately and a cancellation notification is created. |
+| **Description** | A customer cancels an own PENDING or CONFIRMED booking up to the configured cancellation deadline (24 hours before the start by default) with an optional reason. The slot is released and a cancellation notification is created. |
 
 ### Preconditions
 
@@ -306,15 +314,14 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- Cancellation is allowed only while start time - now >= 24 hours (HTTP 422 CANCELLATION_DEADLINE_PASSED otherwise).
+- Cancellation is allowed at or before the deadline (HTTP 422 CANCELLATION_DEADLINE_PASSED when too late).
 - Completed, rejected or already cancelled bookings cannot be cancelled (HTTP 409 INVALID_STATUS_TRANSITION).
-- Reason at most 500 characters.
+- An optional trimmed reason may have at most 500 characters.
 
 ### Implementation
 
 - CustomerController.cancel
-- BookingService.cancelByCustomer
-- BookingStatus.canTransitionTo
+- BookingService.cancelByCustomer/findOwned/validateReason/isWithinCancellationWindow
 
 ## FR-13 Notifications
 
@@ -367,7 +374,7 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 | Field | Value |
 |---|---|
 | **Actor(s)** | Administrator |
-| **Description** | The administrator creates, edits, activates, deactivates and deletes pitches and manages their images (PNG, JPEG or WEBP up to 5 MB, verified by file signature). |
+| **Description** | The administrator creates, edits, activates, deactivates and deletes pitches and manages their images (PNG, JPEG or WebP up to 5 MiB, verified by file signature). |
 
 ### Preconditions
 
@@ -376,22 +383,23 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 ### Business rules
 
 - Name 3-100 characters and unique (case-insensitive); description 10-2000; location 3-200.
-- Hourly price 10.00-1000.00; capacity at least the minimum players of the size and at most 30.
+- Hourly price 10.00-1000.00, at most two decimal places; capacity at least the minimum players of the size and at most 30.
 - Opening times aligned to 30 minutes, closing after opening, open period at least 60 minutes.
-- A pitch with upcoming bookings cannot be deleted; a pitch with booking history should be deactivated instead.
+- A pitch with upcoming bookings or booking history cannot be deleted; it can be deactivated instead.
+- At most eight images per pitch; optional image captions may have up to 150 characters.
 
 ### Implementation
 
-- AdminController pitch endpoints
-- PitchService.create/update/setActive/delete
-- ImageStorageService
+- AdminController.createPitch/updatePitch/setPitchStatus/deletePitch/uploadImage/deleteImage
+- PitchService.create/update/setActive/delete/validate/addImage/deleteImage
+- ImageStorageService.store/deleteIfLocal
 
 ## FR-16 Manage Booking Requests
 
 | Field | Value |
 |---|---|
 | **Actor(s)** | Administrator, Employee (MANAGE_BOOKINGS / VIEW_BOOKINGS) |
-| **Description** | Staff search and filter reservations (reference, customer, pitch, status, date range, paging), confirm or reject pending requests, cancel bookings on behalf of the facility, mark bookings that took place as completed, and reschedule bookings to a free slot with automatic re-pricing. Customers are notified of every change. |
+| **Description** | Staff search and filter reservations, confirm or reject pending requests, cancel bookings, mark started bookings as completed, or move an open booking to a free slot on the same pitch with automatic re-pricing. Customers are notified of status changes and rescheduling. |
 
 ### Preconditions
 
@@ -399,16 +407,17 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- Allowed transitions: PENDING to CONFIRMED, REJECTED or CANCELLED; CONFIRMED to COMPLETED or CANCELLED.
-- Rejection and staff cancellation require a reason of at most 500 characters.
-- A booking can be completed only after it has started.
-- Rescheduling follows all FR-08 and FR-10 rules; an unpaid payment amount follows the new price.
-- Page size is clamped to 1-100.
+- Search uses a trimmed, lowercased SQL LIKE pattern (%term%) across booking reference and customer name, email or phone; it does not search the pitch name. Pitch ID, status and start-date filters combine with AND; both date bounds are inclusive.
+- Results are sorted by start descending; page index is clamped to at least 0 and page size to 1-100.
+- Allowed transitions: PENDING to CONFIRMED, REJECTED or CANCELLED; CONFIRMED to COMPLETED or CANCELLED. Completion is allowed at or after the scheduled start.
+- Rejection and staff cancellation require a non-blank trimmed reason of at most 500 characters.
+- Only open bookings can be rescheduled; availability excludes the booking being moved. Payment amount is updated unless the payment is PAID or REFUNDED.
 
 ### Implementation
 
-- AdminController booking endpoints
-- BookingService.search/confirm/reject/cancelByStaff/complete/reschedule
+- AdminController.bookings/booking/confirm/reject/cancel/complete/reschedule
+- BookingService.search/buildSpec/get/confirm/reject/cancelByStaff/complete/reschedule
+- BookingStatus.canTransitionTo
 
 ## FR-17 Working Hours and Schedules
 
@@ -419,25 +428,26 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Preconditions
 
-- The staff member is signed in with VIEW_SCHEDULE (calendar) or MANAGE_SCHEDULE (changes).
+- The staff member is signed in with VIEW_SCHEDULE to read hours or the calendar, or MANAGE_SCHEDULE to update hours.
 
 ### Business rules
 
-- Times aligned to 30 minutes, closing after opening, open period at least 60 minutes; a day may appear only once.
-- Calendar range: end not before start, at most 62 days.
-- New hours apply to new bookings and to slot availability immediately.
+- An update contains at least one weekday; each supplied day has opening and closing times aligned to 30 minutes, in order, at least 60 minutes apart. A weekday may appear only once.
+- Calendar range: both dates required, the end may be at most 62 days after the start, and both calendar dates are included.
+- Calendar bookings are included by start date; intersecting blocks are included, including facility-wide blocks when a pitch is selected.
+- New hours apply to new bookings and slot availability.
 
 ### Implementation
 
 - AdminController.workingHours/updateWorkingHours/schedule
-- ScheduleService
+- ScheduleService.workingHours/updateWorkingHours/validateWorkingHours/isAligned/events
 
 ## FR-18 Maintenance and Blocked Time
 
 | Field | Value |
 |---|---|
-| **Actor(s)** | Administrator, Employee (MANAGE_SCHEDULE) |
-| **Description** | Staff block one pitch or the whole facility for MAINTENANCE or BLOCKED time; HOLIDAY always applies to the whole facility. If the period overlaps open bookings, the request is refused unless staff ask to cancel them, in which case the bookings are cancelled and the customers notified. Blocks can be listed and removed. |
+| **Actor(s)** | Administrator, Employee (MANAGE_SCHEDULE / VIEW_SCHEDULE) |
+| **Description** | Staff block one pitch or the whole facility for MAINTENANCE or BLOCKED time; HOLIDAY always applies to the whole facility. If the period overlaps open bookings, the request is refused unless staff opt to cancel them, in which case the bookings are cancelled and customers are notified. Blocks can be listed and removed. |
 
 ### Preconditions
 
@@ -445,14 +455,16 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- Start and end are required. End must be after start and after now. The exact duration cannot exceed 31 days. Closure times do not have to align to the reservation slot grid.
-- MAINTENANCE and BLOCKED may specify an existing pitch or apply to the whole facility. HOLIDAY cannot name a pitch.
-- The reason must have 3–300 characters after trimming.
+- Start and end are required. The end must be strictly after the start and now; the exact duration cannot exceed 31 days. Block times do not have to align to half-hour slots.
+- MAINTENANCE and BLOCKED may supply an existing pitch ID or omit it for the whole facility; HOLIDAY cannot supply a pitch ID.
+- A trimmed reason must have 3-300 characters.
+- Conflict cancellation applies to open (PENDING and CONFIRMED) bookings. Creation locks the affected pitch rows before checking conflicts, acquiring facility-wide locks in pitch ID order.
 
 ### Implementation
 
-- AdminController blocked-time endpoints
+- AdminController.blocks/createBlock/deleteBlock
 - ScheduleService.createBlock/deleteBlock/blocks/validateBlock
+- PitchRepository.findByIdForUpdate/lockAllInIdOrder
 
 ## FR-19 Payments
 
@@ -467,16 +479,16 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- Transfer note 4-300 characters; only an UNPAID payment can be reported.
-- Confirmation only for PENDING, CONFIRMED or COMPLETED bookings and not twice (HTTP 409 ALREADY_PAID).
-- Refund only for PAID payments of CANCELLED or REJECTED bookings.
-- Customers can never mark a payment as paid (HTTP 403).
+- The owning customer can report only an UNPAID payment on a PENDING or CONFIRMED booking; trimmed transfer note is 4-300 characters.
+- Confirmation only for PENDING, CONFIRMED or COMPLETED bookings; already PAID or REFUNDED payments cannot be confirmed.
+- Refund only for PAID payments of CANCELLED or REJECTED bookings; optional staff confirmation/refund notes have a trimmed limit of 300 characters.
+- Customers cannot confirm a payment as PAID (HTTP 403).
 
 ### Implementation
 
 - CustomerController.reportPayment
-- AdminController payment endpoints
-- PaymentService
+- AdminController.payments/confirmPayment/refund
+- PaymentService.list/submitManualPayment/confirm/refund/validateNote
 
 ## FR-20 Reports
 
@@ -491,11 +503,11 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 
 ### Business rules
 
-- Both dates are required; end not before start; at most 366 days.
+- Both dates required; the end cannot precede the start; the period may contain at most 366 calendar days inclusive. It filters on booking start date.
 - Revenue counts only PAID payments; refunded payments count as 0.
 - CSV values are escaped and protected against spreadsheet formula injection.
 
 ### Implementation
 
 - AdminController.report/exportCsv
-- ReportService
+- ReportService.generate/build/validateRange/exportCsv

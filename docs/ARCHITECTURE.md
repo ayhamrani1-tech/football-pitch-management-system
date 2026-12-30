@@ -1,20 +1,7 @@
 # Architecture
 
 The Football Pitch Management System is a single Spring Boot application that serves both a JSON REST API and the static
-customer and administration web pages. It needs only a JDK and a PostgreSQL server to run.
-
-## Technology stack
-
-| Layer | Technology |
-|---|---|
-| Language / runtime | Java 21 |
-| Framework | Spring Boot 3.5.7 (Web, Security, Data JPA, Validation) |
-| Persistence | Hibernate / JPA, Flyway migrations |
-| Database | PostgreSQL (production), H2 in PostgreSQL mode (automated tests) |
-| Security | Spring Security, stateless JWT (jjwt, HS256), BCrypt password hashing |
-| Frontend | HTML5, CSS3, vanilla JavaScript (`fetch` API), no build step |
-| Build | Apache Maven via the Maven wrapper (`mvnw` / `mvnw.cmd`) |
-| Testing | JUnit 5, Mockito, Spring MockMvc, Cucumber 7 (Gherkin), JaCoCo |
+customer and administration web pages.
 
 ## Layered design
 

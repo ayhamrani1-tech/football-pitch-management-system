@@ -117,7 +117,7 @@ public class AdminController {
         return dashboardService.dashboard();
     }
 
-    // ---------------------------------------------------------------- pitches (admin only)
+    // ---------------------------------------------------------------- pitches (readable by staff, changes admin only)
 
     @GetMapping("/pitches")
     public List<PitchSummaryDto> pitches() {

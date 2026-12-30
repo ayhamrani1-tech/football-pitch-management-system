@@ -68,7 +68,7 @@ No secret is stored in the repository.
 shorter than 32 bytes) is configured, the application generates a random key at start-up and logs a warning; tokens then
 become invalid after a restart.
 
-The demo accounts created by `DemoDataSeeder` (see [USER_GUIDE.md](USER_GUIDE.md)) are intended for evaluation only.
+The demo accounts created by `DemoDataSeeder` (see [README.md](../README.md#application-startup)) are intended for evaluation only.
 Disable demo seeding (`app.seed.demo-data: false`) or change those passwords before any real use.
 
 ## Auditing

@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import java.util.Collections;
 import java.util.Map;
 
-/** Base class for all business errors that are safe to show to the client. */
+/** Business error carrying an HTTP status, an error code and a message that is safe to show to the client. */
 @Getter
 public class ApiException extends RuntimeException {
 

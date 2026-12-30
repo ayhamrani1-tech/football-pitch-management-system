@@ -8,5 +8,5 @@ spring:
 
 app:
   jwt:
-    # At least 32 characters - see docs/SETUP_AND_DEPLOYMENT.md for a PowerShell one-liner that generates one.
+    # At least 32 characters - see README.md for a PowerShell one-liner that generates one.
     secret: CHANGE_ME_TO_A_LONG_RANDOM_SECRET_VALUE_32+

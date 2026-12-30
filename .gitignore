@@ -1,6 +1,10 @@
 # Build output
 target/
+out/
 *.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
 jacoco.exec
 
 # Local secrets & runtime data (never commit)
@@ -35,14 +39,7 @@ pgdata/
 *.swp
 *~
 docs/submission/.final-report-*/
-
-# Superseded reports (kept locally and in Git history)
-docs/submission/Football_Pitch_Management_System_Report.*
-docs/BDD_SCENARIOS.md
-docs/BLACK_BOX_TEST_CASES.md
-docs/WHITE_BOX_TEST_CASES.md
-docs/TEST_EXECUTION_RESULTS.md
-docs/COVERAGE_REPORT.md
+docs/submission/Football_Pitch_Management_System_Report.docx
 
 # IDE
 .idea/
@@ -55,6 +52,10 @@ CLAUDE.md
 .settings/
 .project
 .classpath
+.factorypath
+nbproject/
+*.iws
+*.ipr
 
 # OS
 Thumbs.db

@@ -73,15 +73,27 @@ app:
 | `SERVER_PORT` | `8080` | HTTP port |
 | `UPLOADS_DIR` | `./data/uploads` | Folder for uploaded pitch images |
 
+To generate a random JWT secret in PowerShell:
+
+```powershell
+$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+```
+
 ## Application startup
 
 ```bat
 mvnw.cmd spring-boot:run
 ```
 
-On Windows you can also use `scripts\run-app.bat`. On Linux/macOS use `./mvnw spring-boot:run`.
+On Linux/macOS use `./mvnw spring-boot:run`. To build and run a deployable JAR:
 
-An empty database is filled with demonstration data on the first start. These demo accounts are for evaluation only:
+```bat
+mvnw.cmd clean package -DskipTests
+java -jar target\football-pitch-management-system-1.0.0.jar
+```
+
+An empty database is filled with demonstration data on the first start. To skip it, set `app.seed.demo-data: false`
+in `config/application-local.yml`. These demo accounts are for evaluation only:
 
 | Role | E-mail | Password |
 |---|---|---|
@@ -128,7 +140,7 @@ Test fixture resets on PostgreSQL are restricted to that database and a dedicate
 mvnw.cmd clean verify
 ```
 
-On Windows you can also use `scripts\generate-coverage.bat`. This runs all tests and enforces the minimum coverage
+This runs all tests and enforces the minimum coverage
 of 80% of lines and 75% of branches. The HTML report is at `target/site/jacoco/index.html`, with `jacoco.csv` and
 `jacoco.xml` in the same folder.
 
@@ -136,3 +148,16 @@ of 80% of lines and 75% of branches. The HTML report is at `target/site/jacoco/i
 
 - Main (customer portal): <http://localhost:8080/>
 - Admin portal: <http://localhost:8080/admin/>
+
+## Documentation
+
+- [Functional requirements](docs/REQUIREMENTS.md)
+- [Final report (PDF)](docs/submission/Football_Pitch_Management_System_Final_Report.pdf) and
+  [Markdown source](docs/submission/Football_Pitch_Management_System_Final_Report.md), with the recorded test evidence
+  in `docs/submission/results/`
+- [Code explanation in Arabic](docs/CODE_EXPLANATION_AR.md)
+- [Architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md),
+  [API reference](docs/API_REFERENCE.md) and [security](docs/SECURITY.md)
+
+To regenerate the final report after `mvnw.cmd clean verify`, run `scripts\generate-pdf.bat` (requires Python 3.10+).
+Add `--check` to validate without overwriting the report.

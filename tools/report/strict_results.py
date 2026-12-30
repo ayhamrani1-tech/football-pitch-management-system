@@ -57,7 +57,7 @@ def _read_sources() -> tuple[dict, dict, dict]:
         require(heading is not None, f"Cannot identify requirement in {path.name}")
         fr = heading.group(1)
         require(fr not in features and path.name.startswith(fr + "-"), f"Unexpected feature file: {path.name}")
-        feature = Feature(fr, heading.group(0).strip().removeprefix("Feature:").strip(), [], text, path)
+        feature = Feature(fr, heading.group(0).strip().removeprefix("Feature:").strip(), text, path)
         for i, line in enumerate(text.splitlines(), 1):
             match = re.match(r"\s*(Scenario Outline|Scenario):\s*(.+)", line)
             if match:
@@ -181,8 +181,8 @@ def _scenarios(features: dict, path: Path, suite_cases: list) -> None:
     require(seen == by_name.keys() and recorded == reported, "Cucumber JSON and Surefire scenario results disagree")
 
 
-def _read_evidence(path: Path, planned: dict, cases: dict) -> tuple[dict, dict, list]:
-    evidence, plan, rows = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(set)), []
+def _read_evidence(path: Path, planned: dict, cases: dict) -> tuple[dict, list]:
+    evidence, rows = defaultdict(lambda: defaultdict(list)), []
     seen = set()
     matches = {name: defaultdict(list) for name in cases}
     for name, entries in cases.items():
@@ -207,7 +207,6 @@ def _read_evidence(path: Path, planned: dict, cases: dict) -> tuple[dict, dict, 
         row["suite_status"] = verdicts[0]
         evidence[fr][kind].append(row)
         rows.append(row)
-        plan[fr][kind].add(ident)
     for ident in sorted(planned.keys() - seen):
         name, method = planned[ident]
         verdicts = matches[name][method]
@@ -218,8 +217,7 @@ def _read_evidence(path: Path, planned: dict, cases: dict) -> tuple[dict, dict, 
         evidence[fr][kind].append(dict(id=ident, requirement=fr, kind=kind, test=f"{name.rsplit('.', 1)[-1]}.{method}",
                                        condition="Evidence recorder not reached", input="Not recorded", expected="Not recorded",
                                        actual="No output recorded", suite_status=verdicts[0]))
-        plan[fr][kind].add(ident)
-    return evidence, plan, rows
+    return evidence, rows
 
 
 def _coverage(csv_file: Path, xml_file: Path, minimum_millis: int, maximum_millis: int) -> list:
@@ -272,7 +270,7 @@ def load_fresh() -> tuple[Results, list]:
             and min(ms(csv_file), ms(xml_file)) >= ms(execution),
             "Runtime artifacts do not have the write order of one Maven verification run")
     _scenarios(features, cucumber, cases[BDD_SUITE])
-    evidence, plan, rows = _read_evidence(jsonl, planned, cases)
+    evidence, rows = _read_evidence(jsonl, planned, cases)
     jacoco = _coverage(csv_file, xml_file, fork_millis, ms(execution))
     require(all((p.stat().st_mtime_ns, p.stat().st_size) == stamp for p, stamp in file_stats.items()),
             "The runtime artifacts were modified while loading; wait for Maven to finish")
@@ -284,7 +282,7 @@ def load_fresh() -> tuple[Results, list]:
     }
     info.update(executed=timestamp(ms(execution)), generated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                 coverage_available=True, cucumber_available=True)
-    return Results("Fresh Maven runtime artifacts (target/)", info, evidence, features, suites, jacoco, plan), rows
+    return Results("Fresh Maven runtime artifacts (target/)", info, evidence, features, suites, jacoco), rows
 
 
 def refresh_snapshot(res: Results, rows: list) -> None:
