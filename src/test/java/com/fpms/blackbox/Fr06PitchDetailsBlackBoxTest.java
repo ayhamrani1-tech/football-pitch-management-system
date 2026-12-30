@@ -5,10 +5,13 @@ import com.fpms.support.ApiTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Map;
 import java.util.stream.StreamSupport;
 
 import static com.fpms.support.Evidence.Kind.BVA;
 import static com.fpms.support.Evidence.Kind.EP;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DisplayName("FR-06 Pitch details - black-box (EP & 2-BVA)")
 class Fr06PitchDetailsBlackBoxTest extends ApiTestSupport {
@@ -66,26 +69,61 @@ class Fr06PitchDetailsBlackBoxTest extends ApiTestSupport {
     }
 
     @Test
-    void bva01_firstId() {
-        bb(FR, BVA, "BVA-06-01", "Pitch id = 1 (lowest existing id)", "GET /api/pitches/1",
-                "HTTP 200 - Falcon Arena", get("/api/pitches/1", null), 200, null);
+    void seededPublicPitchResolvesById() {
+        assertEquals("Falcon Arena", get("/api/pitches/1", null).text("name"));
     }
 
     @Test
-    void bva02_idZero() {
-        bb(FR, BVA, "BVA-06-02", "Pitch id = 0 (lowest id - 1)", "GET /api/pitches/0",
-                "HTTP 404 - NOT_FOUND", get("/api/pitches/0", null), 404, "NOT_FOUND");
+    void zeroDoesNotIdentifyAPitch() {
+        assertEquals(404, get("/api/pitches/0", null).status());
     }
 
     @Test
-    void bva03_lastId() {
-        bb(FR, BVA, "BVA-06-03", "Pitch id = 6 (highest existing id, inactive pitch) via admin",
-                "GET /api/admin/pitches/6", "HTTP 200 - Training Ground B", get("/api/admin/pitches/6", admin()), 200, null);
+    void seededInactivePitchResolvesForAdmin() {
+        assertEquals("Training Ground B", get("/api/admin/pitches/6", admin()).text("name"));
     }
 
     @Test
-    void bva04_idAfterLast() {
-        bb(FR, BVA, "BVA-06-04", "Pitch id = 7 (highest id + 1) via admin", "GET /api/admin/pitches/7",
-                "HTTP 404 - NOT_FOUND", get("/api/admin/pitches/7", admin()), 404, "NOT_FOUND");
+    void unassignedPitchIdReturnsNotFoundForAdmin() {
+        assertEquals(404, get("/api/admin/pitches/7", admin()).status());
+    }
+
+    @Test
+    void bva01_facilityClosesAtPitchOpening() {
+        checkMondayHours("BVA-06-01", "Facility closes exactly as pitch opens", "08:00", "09:00", null, null);
+    }
+
+    @Test
+    void bva02_facilityClosesOneSlotAfterPitchOpening() {
+        checkMondayHours("BVA-06-02", "Facility closes one slot after pitch opens", "08:00", "09:30", "09:00", "09:30");
+    }
+
+    @Test
+    void bva03_facilityOpensAtPitchClosing() {
+        checkMondayHours("BVA-06-03", "Facility opens exactly as pitch closes", "22:00", "23:00", null, null);
+    }
+
+    @Test
+    void bva04_facilityOpensOneSlotBeforePitchClosing() {
+        checkMondayHours("BVA-06-04", "Facility opens one slot before pitch closes", "21:30", "23:00", "21:30", "22:00");
+    }
+
+    private void checkMondayHours(String id, String condition, String facilityOpen, String facilityClose,
+                                  String expectedOpen, String expectedClose) {
+        Res update = put("/api/admin/working-hours", admin(), List.of(Map.of("day", "MONDAY",
+                "open", true, "openTime", facilityOpen, "closeTime", facilityClose)));
+        assertEquals(200, update.status(), update.raw());
+        Res details = get("/api/pitches/" + pitchId("Eagle Park"), null);
+        JsonNode monday = StreamSupport.stream(details.body().path("weeklySchedule").spliterator(), false)
+                .filter(row -> "MONDAY".equals(row.path("day").asText())).findFirst().orElseThrow();
+        boolean matches = expectedOpen == null
+                ? !monday.path("open").asBoolean(true) && monday.path("openTime").isNull() && monday.path("closeTime").isNull()
+                : monday.path("open").asBoolean() && monday.path("openTime").asText().startsWith(expectedOpen)
+                        && monday.path("closeTime").asText().startsWith(expectedClose);
+        String actualHours = "Monday open=" + monday.path("open").asText()
+                + ", opens=" + monday.path("openTime").asText() + ", closes=" + monday.path("closeTime").asText();
+        bb(FR, BVA, id, condition, "Eagle Park 09:00-22:00; Monday facility " + facilityOpen + "-" + facilityClose,
+                expectedOpen == null ? "HTTP 200 - Monday closed" : "HTTP 200 - Monday " + expectedOpen + "-" + expectedClose,
+                details, 200, null, matches, actualHours);
     }
 }

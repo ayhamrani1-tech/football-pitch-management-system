@@ -131,9 +131,11 @@ function setUnread(n) {
 }
 
 async function loadProfile() {
+    const f = el("profile-form");
+    f.inert = true;
+    f.setAttribute("aria-busy", "true");
     try {
         const p = await api("/api/profile");
-        const f = el("profile-form");
         f.fullName.value = p.user.fullName;
         el("pf-email").value = p.user.email;
         f.phone.value = p.user.phone;
@@ -141,7 +143,12 @@ async function loadProfile() {
         f.dateOfBirth.value = p.dateOfBirth || "";
         f.preferredPosition.value = p.preferredPosition || "";
         el("pf-member").textContent = `Member since ${fmtDate(p.user.createdAt)}`;
-    } catch (err) { toastError(err); }
+        f.inert = false;
+    } catch (err) {
+        toastError(err);
+    } finally {
+        f.removeAttribute("aria-busy");
+    }
 }
 
 async function saveProfile(e) {

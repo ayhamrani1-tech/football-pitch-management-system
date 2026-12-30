@@ -106,7 +106,7 @@ public class ScheduleService {
         }
         Set<DayOfWeek> seen = EnumSet.noneOf(DayOfWeek.class);
         for (WorkingHoursDto d : request) {
-            if (d.day() == null) {
+            if (d == null || d.day() == null) {
                 errors.put("day", "Day of week is required");
                 continue;
             }
@@ -159,7 +159,8 @@ public class ScheduleService {
             pitch = pitchRepository.findByIdForUpdate(req.pitchId()).orElseThrow(() -> ApiException.notFound("Pitch not found"));
             affectedPitches = List.of(pitch);
         } else {
-            affectedPitches = pitchRepository.findAllByOrderByNameAsc();
+            // Share the booking lock for every affected pitch; a stable order prevents block-to-block deadlocks.
+            affectedPitches = pitchRepository.lockAllInIdOrder();
         }
         List<Booking> conflicts = new ArrayList<>();
         for (Pitch p : affectedPitches) {
@@ -218,7 +219,7 @@ public class ScheduleService {
             errors.put("end", "End must be after start");
         } else if (!req.end().isAfter(now)) {
             errors.put("end", "The blocked period must end in the future");
-        } else if (Duration.between(req.start(), req.end()).toMinutes() > MAX_BLOCK_DAYS * 24L * 60L) {
+        } else if (Duration.between(req.start(), req.end()).compareTo(Duration.ofDays(MAX_BLOCK_DAYS)) > 0) {
             errors.put("end", "A single block cannot exceed " + MAX_BLOCK_DAYS + " days");
         }
         if (req.type() == BlockType.HOLIDAY && req.pitchId() != null) {

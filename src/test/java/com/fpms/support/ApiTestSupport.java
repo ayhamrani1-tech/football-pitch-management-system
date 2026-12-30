@@ -98,7 +98,8 @@ public abstract class ApiTestSupport {
             MvcResult r = mvc.perform(req).andReturn();
             String raw = r.getResponse().getContentAsString(StandardCharsets.UTF_8);
             JsonNode json = null;
-            if (!raw.isBlank() && raw.trim().matches("^[\\[{].*") ) {
+            if (r.getResponse().getContentType() != null
+                    && r.getResponse().getContentType().startsWith(MediaType.APPLICATION_JSON_VALUE) && !raw.isBlank()) {
                 json = mapper.readTree(raw);
             }
             return new Res(r.getResponse().getStatus(), json, raw);
@@ -176,14 +177,21 @@ public abstract class ApiTestSupport {
     /** Same as {@link #bb(String, Evidence.Kind, String, String, String, String, Res, int, String)} with an extra check. */
     protected Res bb(String fr, Evidence.Kind kind, String id, String condition, String input, String expected,
                      Res r, int expectedStatus, String expectedCode, Boolean extraCheck) {
+        return bb(fr, kind, id, condition, input, expected, r, expectedStatus, expectedCode, extraCheck, null);
+    }
+
+    protected Res bb(String fr, Evidence.Kind kind, String id, String condition, String input, String expected,
+                     Res r, int expectedStatus, String expectedCode, Boolean extraCheck, String observation) {
         boolean pass = r.status() == expectedStatus
                 && (expectedCode == null || expectedCode.equals(r.code()))
                 && (extraCheck == null || extraCheck);
-        String test = StackWalker.getInstance().walk(s -> s.skip(1)
-                .filter(f -> !f.getMethodName().equals("bb")).findFirst()
-                .map(f -> f.getClassName().substring(f.getClassName().lastIndexOf('.') + 1) + "." + f.getMethodName())
-                .orElse("?"));
-        Evidence.record(fr, kind, id, condition, input, expected, describe(r), pass, test);
+        String actual = describe(r);
+        if (observation != null) {
+            actual += "; " + observation;
+        } else if (extraCheck != null) {
+            actual += "; response checks " + (extraCheck ? "passed" : "failed");
+        }
+        Evidence.record(fr, kind, id, condition, input, expected, actual, pass, Evidence.testMethod());
         assertTrue(pass, id + ": expected HTTP " + expectedStatus + (expectedCode == null ? "" : " " + expectedCode)
                 + (extraCheck == null ? "" : " (extra check " + extraCheck + ")") + " but got " + r.status() + " " + r.raw());
         return r;
@@ -288,7 +296,7 @@ public abstract class ApiTestSupport {
         if (b.has("code") && b.has("message")) {
             sb.append(" - ").append(b.get("code").asText()).append(": ").append(b.get("message").asText());
             JsonNode fe = b.get("fieldErrors");
-            if (fe != null && fe.size() > 1) {
+            if (fe != null && !fe.isEmpty()) {
                 java.util.List<String> names = new java.util.ArrayList<>();
                 fe.fieldNames().forEachRemaining(names::add);
                 sb.append(" [fields: ").append(String.join(", ", names)).append(']');

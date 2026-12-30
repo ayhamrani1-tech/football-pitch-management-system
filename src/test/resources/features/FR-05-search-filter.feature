@@ -39,3 +39,8 @@ Feature: FR-05 Search and filter pitches
     When I send a GET request to "/api/pitches?size=HUGE"
     Then the response status should be 400
     And the error code should be "MALFORMED_REQUEST"
+
+  Scenario: A duration cannot be used without a start time
+    When I send a GET request to "/api/pitches?date=2026-11-10&duration=60"
+    Then the response status should be 400
+    And the field errors should include "startTime"

@@ -4,6 +4,7 @@ import com.fpms.support.ApiTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,6 +101,14 @@ class Fr17WorkingHoursBlackBoxTest extends ApiTestSupport {
         Res r = get("/api/admin/schedule?from=2026-11-01&to=2026-11-30&pitchId=" + pitchId("Eagle Park"), admin());
         bb(FR, EP, "EP-17-10", "Valid class: monthly calendar filtered by pitch", "from=2026-11-01, to=2026-11-30, pitch=Eagle Park",
                 "HTTP 200 - 1 event (maintenance)", r, 200, null, r.body().size() == 1);
+    }
+
+    @Test
+    void ep11_nullWorkingHoursEntry() {
+        Res result = update(Collections.singletonList(null));
+        bb(FR, EP, "EP-17-11", "Invalid class: weekday entry is null", "[null]",
+                "HTTP 400 - VALIDATION_FAILED (day)", result, 400, "VALIDATION_FAILED",
+                result.body() != null && result.body().path("fieldErrors").has("day"));
     }
 
     @Test

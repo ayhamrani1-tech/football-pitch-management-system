@@ -199,7 +199,7 @@ class Fr05SearchFilterWhiteBoxTest {
     @Test
     void bc12_durationAtMax() {
         check(FR, BRANCH, "BC-05-12", "validateFilter: duration <= 0 FALSE and > 480 FALSE", "duration 480", "returns valid",
-                () -> validate(slot(null, null, 480)));
+                () -> validate(slot(TUESDAY, LocalTime.of(14, 0), 480)));
     }
 
     @Test
@@ -216,5 +216,12 @@ class Fr05SearchFilterWhiteBoxTest {
         check(FR, BRANCH, "BC-05-14", "browse: requestAvailable != null -> used instead of slot count (rule violation)",
                 "2026-11-10 22:30, 60 min (past closing)", "returns false",
                 () -> f.pitchService.browse(slot(TUESDAY, LocalTime.of(22, 30), 60)).get(0).availableForRequest());
+    }
+
+    @Test
+    void bc15_durationNeedsStartTime() {
+        check(FR, BRANCH, "BC-05-15", "validateFilter: valid duration without startTime -> error",
+                "date 2026-11-10, duration 60, no start time", "throws 400 VALIDATION_FAILED [startTime]",
+                () -> validate(slot(TUESDAY, null, 60)));
     }
 }

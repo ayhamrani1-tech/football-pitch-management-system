@@ -125,9 +125,9 @@ class Fr18BlockedTimeBlackBoxTest extends ApiTestSupport {
 
     @Test
     void bva02_31DaysPlus() {
-        bb(FR, BVA, "BVA-18-02", "Block length = 31 days + 30 min (max + 30 min)", "2026-11-20 00:00 to 2026-12-21 00:30",
+        bb(FR, BVA, "BVA-18-02", "Block length = 31 days + 1 second", "2026-11-20 00:00 to 2026-12-21 00:00:01",
                 "HTTP 400 - VALIDATION_FAILED (end)",
-                create(block(falcon(), "MAINTENANCE", "2026-11-20T00:00", "2026-12-21T00:30", "Resurfacing", false)), 400, "VALIDATION_FAILED");
+                create(block(falcon(), "MAINTENANCE", "2026-11-20T00:00", "2026-12-21T00:00:01", "Resurfacing", false)), 400, "VALIDATION_FAILED");
     }
 
     @Test
@@ -163,8 +163,8 @@ class Fr18BlockedTimeBlackBoxTest extends ApiTestSupport {
 
     @Test
     void bva08_endsAfterNow() {
-        bb(FR, BVA, "BVA-18-08", "Block end = now + 30 min", "2026-11-09 07:00-08:30",
+        bb(FR, BVA, "BVA-18-08", "Block end = now + 1 second", "2026-11-09 07:00-08:00:01",
                 "HTTP 201 - created",
-                create(block(falcon(), "BLOCKED", "2026-11-09T07:00", "2026-11-09T08:30", "Early event", false)), 201, null);
+                create(block(falcon(), "BLOCKED", "2026-11-09T07:00", "2026-11-09T08:00:01", "Early event", false)), 201, null);
     }
 }

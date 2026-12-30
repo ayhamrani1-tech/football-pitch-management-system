@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import textwrap
 from pathlib import Path
+from typing import BinaryIO
 from xml.sax.saxutils import escape
 
 from reportlab.graphics.charts.barcharts import HorizontalBarChart
@@ -86,12 +87,12 @@ def styles() -> dict:
                              spaceBefore=8, spaceAfter=4, keepWithNext=1),
         "bullet": ParagraphStyle("bullet", fontName=SERIF, fontSize=11, leading=14.5, leftIndent=14, bulletIndent=3,
                                  spaceAfter=3, alignment=TA_LEFT),
-        "cell": ParagraphStyle("cell", fontName=SANS, fontSize=7.6, leading=9.3, alignment=TA_LEFT),
-        "cell_b": ParagraphStyle("cell_b", fontName=SANS_B, fontSize=7.6, leading=9.3, alignment=TA_LEFT),
-        "head": ParagraphStyle("head", fontName=SANS_B, fontSize=7.8, leading=9.5, textColor=colors.white),
+        "cell": ParagraphStyle("cell", fontName=SANS, fontSize=8.7, leading=10.6, alignment=TA_LEFT),
+        "cell_b": ParagraphStyle("cell_b", fontName=SANS_B, fontSize=8.7, leading=10.6, alignment=TA_LEFT),
+        "head": ParagraphStyle("head", fontName=SANS_B, fontSize=8.8, leading=10.8, textColor=colors.white),
         "kv_key": ParagraphStyle("kv_key", fontName=SANS_B, fontSize=9, leading=11.5, textColor=NAVY),
         "kv_val": ParagraphStyle("kv_val", fontName=SERIF, fontSize=10, leading=12.8),
-        "code": ParagraphStyle("code", fontName=MONO, fontSize=7.4, leading=9.2, backColor=CODE_BG, borderPadding=(5, 6, 5, 6),
+        "code": ParagraphStyle("code", fontName=MONO, fontSize=8.6, leading=11.2, backColor=CODE_BG, borderPadding=(5, 6, 5, 6),
                                borderColor=colors.HexColor("#D0D7DE"), borderWidth=0.5, spaceBefore=4, spaceAfter=8),
         "toc1": ParagraphStyle("toc1", fontName=SANS_B, fontSize=10, leading=13, leftIndent=0, spaceBefore=3),
         "toc2": ParagraphStyle("toc2", fontName=SERIF, fontSize=9.5, leading=12, leftIndent=16),
@@ -140,8 +141,8 @@ class NumberedCanvas(rl_canvas.Canvas):
 # ---------------------------------------------------------------------- document template
 
 class ReportDoc(BaseDocTemplate):
-    def __init__(self, filename, header_title: str, footer_text: str, **kw):
-        super().__init__(filename, pagesize=A4, **kw)
+    def __init__(self, filename, header_title: str, footer_text: str, all_landscape: bool = False, **kw):
+        super().__init__(filename, pagesize=landscape(A4) if all_landscape else A4, **kw)
         self.header_title = header_title
         self.footer_text = footer_text
         self.current_chapter = ""
@@ -149,14 +150,15 @@ class ReportDoc(BaseDocTemplate):
         pl, pr, pt, pb = PORTRAIT_MARGINS
         ll, lr, lt, lb = LANDSCAPE_MARGINS
         lw, lh = landscape(A4)
-        self.addPageTemplates([
+        templates = [
             PageTemplate(id="cover", frames=[Frame(pl, pb, A4[0] - pl - pr, A4[1] - pt - pb, id="cover")],
                          pagesize=A4, onPage=self._cover_page),
             PageTemplate(id="portrait", frames=[Frame(pl, pb, A4[0] - pl - pr, A4[1] - pt - pb, id="p")],
                          pagesize=A4, onPageEnd=self._decorate),
             PageTemplate(id="landscape", frames=[Frame(ll, lb, lw - ll - lr, lh - lt - lb, id="l")],
                          pagesize=landscape(A4), onPageEnd=self._decorate),
-        ])
+        ]
+        self.addPageTemplates(templates[2:] + templates[:2] if all_landscape else templates)
 
     @staticmethod
     def _cover_page(canv, doc):
@@ -202,7 +204,8 @@ class ReportDoc(BaseDocTemplate):
             return
         text = flowable.getPlainText()
         if level == 0:
-            self.current_chapter = text
+            self.current_chapter = text.partition(":")[0] if text.startswith("Requirement #") else (
+                "" if text == self.header_title else text)
         self._heading_seq += 1
         key = f"h{self._heading_seq}"
         self.canv.bookmarkPage(key)
@@ -238,7 +241,7 @@ def build_table(t: m.Table, available_width: float, follows_heading: bool = Fals
     for r_idx, row in enumerate(t.rows, start=1):
         cells = []
         for c_idx, value in enumerate(row):
-            text = inline(value)
+            text = inline(value).replace("\n", "<br/>")
             if t.result_col is not None and c_idx == t.result_col:
                 color = RESULT_COLORS.get(str(value).strip().lower())
                 if color is not None:
@@ -249,10 +252,11 @@ def build_table(t: m.Table, available_width: float, follows_heading: bool = Fals
             style_cmds.append(("BACKGROUND", (0, r_idx), (-1, r_idx), LIGHT))
     table = Table(data, colWidths=col_widths, repeatRows=1, splitByRow=1, hAlign="LEFT")
     table.setStyle(TableStyle(style_cmds))
-    out = [Paragraph(inline(t.caption), ST["caption_next"]), table]
+    out = [Paragraph(inline(t.caption), ST["caption"] if not follows_heading else ST["caption_next"]), table]
     if not follows_heading:
         # A break between a keepWithNext heading and the caption would split the heading from its table.
-        out.insert(0, CondPageBreak(2.6 * cm))
+        preview = Table(data[:2], colWidths=col_widths, style=TableStyle(style_cmds[:7]))
+        out.insert(0, CondPageBreak(preview.wrap(available_width, 1000)[1] + 25))
     if t.note:
         out.append(Spacer(1, 3))
         out.append(Paragraph(inline(t.note), ST["note"]))
@@ -467,14 +471,16 @@ def coverage_chart(data: dict, width: float) -> Drawing:
 
 # ---------------------------------------------------------------------- main entry
 
-def render(blocks: list, out_path: Path, header_title: str, footer_text: str) -> None:
-    doc = ReportDoc(str(out_path), header_title=header_title, footer_text=footer_text,
+def render(blocks: list, out_path: Path | BinaryIO, header_title: str, footer_text: str, *,
+           numbered: bool = True, all_landscape: bool = False) -> None:
+    filename = str(out_path) if isinstance(out_path, Path) else out_path
+    doc = ReportDoc(filename, header_title=header_title, footer_text=footer_text, all_landscape=all_landscape,
                     title=header_title, author="Football Pitch Management System team",
                     subject="Software Requirements, BDD Specification and Testing Report")
-    portrait_w = A4[0] - PORTRAIT_MARGINS[0] - PORTRAIT_MARGINS[1]
-    landscape_w = landscape(A4)[0] - LANDSCAPE_MARGINS[0] - LANDSCAPE_MARGINS[1]
+    portrait_w = A4[0] - PORTRAIT_MARGINS[0] - PORTRAIT_MARGINS[1] - 12
+    landscape_w = landscape(A4)[0] - LANDSCAPE_MARGINS[0] - LANDSCAPE_MARGINS[1] - 12
     story = []
-    is_landscape = False
+    is_landscape = all_landscape
     chapter = 0
     section = 0
     started = False
@@ -523,12 +529,15 @@ def render(blocks: list, out_path: Path, header_title: str, footer_text: str) ->
                     story.append(PageBreak())
                 elif b.text.startswith("Appendix"):
                     story.append(PageBreak())
-                number = "" if b.text.startswith("Appendix") else f"{chapter}"
+                number = f"{chapter}" if numbered and not b.text.startswith("Appendix") else ""
                 story.append(heading(b.text, 1, number))
             elif b.level == 2:
                 section += 1
                 story.append(CondPageBreak((5.5 if isinstance(nxt, m.Table) else 3.2) * cm))
-                story.append(heading(b.text, 2, f"{chapter}.{section}"))
+                story.append(heading(b.text, 2, f"{chapter}.{section}" if numbered else ""))
+            elif isinstance(nxt, m.Code):
+                story.append(CondPageBreak(3.2 * cm))
+                story.append(Paragraph(inline(b.text), ParagraphStyle("code_heading", parent=ST["h3"], keepWithNext=0)))
             else:
                 story.append(heading(b.text, 3, ""))
         elif isinstance(b, m.Para):
@@ -542,7 +551,7 @@ def render(blocks: list, out_path: Path, header_title: str, footer_text: str) ->
         elif isinstance(b, m.Table):
             story.extend(build_table(b, width, follows_heading=isinstance(blocks[idx - 1], m.Heading)))
         elif isinstance(b, m.Code):
-            chars = int(width / (7.4 * 0.55)) - 4
+            chars = int((width - 14) / pdfmetrics.stringWidth("M", MONO_B, ST["code"].fontSize))
             story.extend(build_code(b, chars))
         elif isinstance(b, m.Figure):
             if b.kind == "architecture":

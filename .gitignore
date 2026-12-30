@@ -1,14 +1,48 @@
 # Build output
 target/
 *.class
+jacoco.exec
 
 # Local secrets & runtime data (never commit)
 config/application-local.yml
 .env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
 data/
 uploads/
 *.log
 logs/
+
+# Local database storage and dumps
+*.mv.db
+*.trace.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.pgdump
+pgdata/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+docs/submission/.final-report-*/
+
+# Superseded reports (kept locally and in Git history)
+docs/submission/Football_Pitch_Management_System_Report.*
+docs/BDD_SCENARIOS.md
+docs/BLACK_BOX_TEST_CASES.md
+docs/WHITE_BOX_TEST_CASES.md
+docs/TEST_EXECUTION_RESULTS.md
+docs/COVERAGE_REPORT.md
 
 # IDE
 .idea/
@@ -18,6 +52,9 @@ logs/
 .claude/
 CLAUDE.md
 .mcp.json
+.settings/
+.project
+.classpath
 
 # OS
 Thumbs.db

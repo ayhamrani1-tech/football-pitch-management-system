@@ -33,6 +33,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -128,15 +129,18 @@ public class PitchService {
         if (f.duration() != null && (f.duration() <= 0 || f.duration() > 480)) {
             throw ApiException.validation(Map.of("duration", "Duration must be between 1 and 480 minutes"));
         }
+        if (f.duration() != null && f.startTime() == null) {
+            throw ApiException.validation(Map.of("startTime", "Choose a start time when filtering by duration"));
+        }
     }
 
     /** Static (non time-dependent) filter criteria: text, size, surface and price range. */
     public static boolean matchesFilter(Pitch pitch, PitchFilter f) {
         if (f.q() != null && !f.q().isBlank()) {
-            String q = f.q().trim().toLowerCase();
-            boolean text = pitch.getName().toLowerCase().contains(q)
-                    || pitch.getLocation().toLowerCase().contains(q)
-                    || pitch.getDescription().toLowerCase().contains(q);
+            String q = f.q().trim().toLowerCase(Locale.ROOT);
+            boolean text = pitch.getName().toLowerCase(Locale.ROOT).contains(q)
+                    || pitch.getLocation().toLowerCase(Locale.ROOT).contains(q)
+                    || pitch.getDescription().toLowerCase(Locale.ROOT).contains(q);
             if (!text) {
                 return false;
             }

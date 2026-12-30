@@ -7,7 +7,7 @@
 | JDK | 21 | `JAVA_HOME` must point to it (`java -version` shows 21) |
 | PostgreSQL | 14 or newer (tested with 18) | Needed to run the application; **not** needed for the tests |
 | Maven | not required | The Maven wrapper (`mvnw.cmd` / `mvnw`) downloads Maven automatically |
-| Python | 3.10+ (optional) | Only for regenerating the PDF/DOCX report (`scripts\generate-pdf.bat`) |
+| Python | 3.10+ (optional) | Only for regenerating the PDF/Markdown report (`scripts\generate-pdf.bat`) |
 
 ## 1. Create the database
 
@@ -71,11 +71,11 @@ Demo data is loaded only when the database is empty. To start without demo data 
 |---|---|---|
 | `scripts\run-tests.bat` | `mvnw.cmd clean test` | Surefire reports in `target/surefire-reports` |
 | `scripts\generate-coverage.bat` | `mvnw.cmd clean verify` | All tests + coverage check; `target/site/jacoco/index.html` |
-| `scripts\generate-pdf.bat` | `python tools\report\generate_report.py` | `docs/submission/*.pdf, *.docx, *.md` and the generated docs |
+| `scripts\generate-pdf.bat` | `python tools\report\generate_report.py` | Final university PDF and editable Markdown in `docs/submission/` |
 
-The tests use an in-memory H2 database and do not need PostgreSQL. Run `generate-coverage.bat` before
-`generate-pdf.bat` so that the report contains the latest results; if `target/` is missing the generator falls back to the
-results snapshot stored in `docs/submission/results/`.
+The default test run uses in-memory H2. For the PostgreSQL 18 overlap guard and full integration run on an isolated
+database, see [Test execution](../README.md#test-execution). Run `generate-coverage.bat` before
+`generate-pdf.bat`; the final report uses the Surefire, Cucumber, evidence and JaCoCo files produced by one clean run.
 
 ## 5. Build a deployable JAR
 

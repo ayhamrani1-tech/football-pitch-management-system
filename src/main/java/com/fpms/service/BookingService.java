@@ -229,7 +229,7 @@ public class BookingService {
                 "Your reservation " + booking.getReference() + " for " + booking.getPitch().getName() + " on "
                         + HUMAN.format(booking.getStartTime()) + " has been cancelled."
                         + paidNote(booking), booking.getReference());
-        auditService.log(principalOf(booking.getCustomer()), "BOOKING_CANCELLED", "Booking", booking.getReference(),
+        auditService.log(AppUserPrincipal.from(booking.getCustomer()), "BOOKING_CANCELLED", "Booking", booking.getReference(),
                 "Cancelled by customer");
         return DtoMapper.booking(booking, policy, now);
     }
@@ -271,7 +271,7 @@ public class BookingService {
                 predicates.add(cb.equal(root.get("status"), status));
             }
             if (q != null && !q.isBlank()) {
-                String like = "%" + q.trim().toLowerCase() + "%";
+                String like = "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
                 Join<Booking, User> customer = root.join("customer");
                 predicates.add(cb.or(
                         cb.like(cb.lower(root.get("reference")), like),
@@ -442,7 +442,7 @@ public class BookingService {
     }
 
     private Booking findOwned(Long customerId, String reference) {
-        Booking b = bookingRepository.findByReference(reference == null ? "" : reference.trim().toUpperCase())
+        Booking b = bookingRepository.findByReference(reference == null ? "" : reference.trim().toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> ApiException.notFound("Booking not found"));
         if (!b.getCustomer().getId().equals(customerId)) {
             // Do not reveal that the reference exists for someone else.
@@ -453,10 +453,6 @@ public class BookingService {
 
     private Booking find(Long id) {
         return bookingRepository.findById(id).orElseThrow(() -> ApiException.notFound("Booking not found"));
-    }
-
-    private static AppUserPrincipal principalOf(User u) {
-        return AppUserPrincipal.from(u);
     }
 
     String generateReference(LocalDate date) {

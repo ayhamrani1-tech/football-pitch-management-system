@@ -204,10 +204,11 @@ class Fr18BlockedTimeWhiteBoxTest {
     @Test
     void bc11_facilityWideHoliday() {
         Pitch falcon = pitch(1, "25.00", "08:00", "23:00");
-        when(f.pitches.findAllByOrderByNameAsc()).thenReturn(List.of(eagle, falcon));
-        check(FR, BRANCH, "BC-18-11", "createBlock: pitchId == null -> every pitch checked, block pitch null",
+        when(f.pitches.lockAllInIdOrder()).thenReturn(List.of(falcon, eagle));
+        check(FR, BRANCH, "BC-18-11", "createBlock: pitchId == null -> every pitch locked and checked",
                 "HOLIDAY whole facility", "returns All pitches HOLIDAY checked=2", () -> {
                     BlockResultDto r = create(req(null, BlockType.HOLIDAY, S, E, "National day", false));
+                    verify(f.pitches).lockAllInIdOrder();
                     verify(f.bookings).findOverlapping(eq(3L), any(), any(), any());
                     verify(f.bookings).findOverlapping(eq(1L), any(), any(), any());
                     return r.block().pitchName() + " " + r.block().type() + " checked=2";

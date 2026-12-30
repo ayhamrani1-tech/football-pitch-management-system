@@ -75,19 +75,10 @@ public class PricingService {
         while (cursor.isBefore(end)) {
             long minutes = Math.min(SEGMENT_MINUTES, Duration.between(cursor, end).toMinutes());
             BigDecimal segmentBase = hourly.multiply(BigDecimal.valueOf(minutes)).divide(SIXTY, 6, RoundingMode.HALF_UP);
-            BigDecimal percent = BigDecimal.ZERO;
-            for (PricingRule rule : rules) {
-                if (ruleApplies(rule, pitch.getId(), cursor)) {
-                    percent = percent.add(rule.getPercentChange());
-                    applied.add(rule.getName());
-                }
-            }
-            BigDecimal factor = BigDecimal.ONE.add(percent.divide(HUNDRED, 6, RoundingMode.HALF_UP));
-            if (factor.signum() < 0) {
-                factor = BigDecimal.ZERO;
-            }
+            List<PricingRule> applicable = applicableRules(pitch, cursor, rules);
+            applicable.forEach(rule -> applied.add(rule.getName()));
             baseTotal = baseTotal.add(segmentBase);
-            total = total.add(segmentBase.multiply(factor));
+            total = total.add(segmentBase.multiply(rateFactor(applicable)));
             cursor = cursor.plusMinutes(minutes);
         }
         BigDecimal roundedBase = baseTotal.setScale(2, RoundingMode.HALF_UP);
@@ -98,7 +89,18 @@ public class PricingService {
 
     /** Effective hourly rate at a given instant (used to display slot prices). */
     public BigDecimal hourlyRateAt(Pitch pitch, LocalDateTime at, List<PricingRule> rules) {
-        return calculate(pitch, at, 60, rules).totalPrice();
+        return pitch.getHourlyPrice().multiply(rateFactor(applicableRules(pitch, at, rules)))
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private static List<PricingRule> applicableRules(Pitch pitch, LocalDateTime at, List<PricingRule> rules) {
+        return rules.stream().filter(rule -> ruleApplies(rule, pitch.getId(), at)).toList();
+    }
+
+    private static BigDecimal rateFactor(List<PricingRule> applicable) {
+        BigDecimal percent = applicable.stream().map(PricingRule::getPercentChange)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return BigDecimal.ONE.add(percent.divide(HUNDRED, 6, RoundingMode.HALF_UP)).max(BigDecimal.ZERO);
     }
 
     public static boolean ruleApplies(PricingRule rule, Long pitchId, LocalDateTime at) {

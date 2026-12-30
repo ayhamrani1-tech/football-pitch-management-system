@@ -28,7 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * End-to-end journeys over real HTTP against the embedded server (random port): the complete customer and
  * administrator workflows from the assignment, including the static pages the browser loads.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
 @ActiveProfiles("test")
 @DisplayName("End-to-end user journeys over HTTP")
 class UserJourneyEndToEndTest {
@@ -42,7 +43,7 @@ class UserJourneyEndToEndTest {
     @Autowired
     private TestDataResetter resetter;
 
-    private final HttpClient http = HttpClient.newHttpClient();
+    private final HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
 
     private record Res(int status, JsonNode json, String raw, String contentType) {
     }
@@ -72,6 +73,15 @@ class UserJourneyEndToEndTest {
         assertEquals(200, login.status(), login.raw());
         String token = login.json().path("token").asText();
 
+        Res savedProfile = send("PUT", "/api/profile", token, Map.of("fullName", "Nadia Haddad",
+                "phone", "0791234500", "city", "Amman", "dateOfBirth", "2000-05-01",
+                "preferredPosition", "Defender"));
+        assertEquals(200, savedProfile.status(), savedProfile.raw());
+        Res profile = send("GET", "/api/profile", token, null);
+        assertEquals(200, profile.status(), profile.raw());
+        assertEquals("Amman", profile.json().path("city").asText());
+        assertEquals("Defender", profile.json().path("preferredPosition").asText());
+
         // 3. Browse and filter pitches.
         Res all = send("GET", "/api/pitches", null, null);
         assertEquals(200, all.status());
@@ -87,7 +97,7 @@ class UserJourneyEndToEndTest {
         // 4-5. Select a date and check availability.
         Res slots = send("GET", "/api/pitches/" + pitchId + "/availability?date=" + DAY, null, null);
         assertEquals(200, slots.status());
-        assertTrue(statusAt(slots.json(), "19:00").equals("AVAILABLE"));
+        assertEquals("AVAILABLE", statusAt(slots.json(), "19:00"));
         Res quote = send("GET", "/api/pitches/" + pitchId + "/quote?date=" + DAY + "&startTime=19:00&duration=90", null, null);
         assertEquals(200, quote.status(), quote.raw());
 
@@ -121,7 +131,7 @@ class UserJourneyEndToEndTest {
 
     @Test
     void administratorJourney() throws Exception {
-        assertEquals(200, send("GET", "/admin/index.html", null, null).status());
+        assertEquals(200, send("GET", "/admin/", null, null).status());
         assertEquals(200, send("GET", "/admin/admin.js", null, null).status());
 
         // 1-2. Log in and open the dashboard.
@@ -214,6 +224,44 @@ class UserJourneyEndToEndTest {
         assertEquals(403, send("POST", "/api/admin/pitches", reception, pitch).status());
         assertEquals(403, send("GET", "/api/admin/dashboard", ahmad, null).status());
         assertEquals(401, send("GET", "/api/admin/dashboard", null, null).status());
+    }
+
+    @Test
+    void administratorManagesCustomersAndEmployeePermissions() throws Exception {
+        String admin = token("admin@fpms.local", "Admin@123");
+        String customer = token("ahmad@example.com", "Customer@123");
+        Res matches = send("GET", "/api/admin/customers?q=ahmad@example.com", admin, null);
+        assertEquals(200, matches.status(), matches.raw());
+        assertEquals(1, matches.json().size());
+        long customerId = matches.json().get(0).path("id").asLong();
+        Res details = send("GET", "/api/admin/customers/" + customerId, admin, null);
+        assertEquals(200, details.status());
+        assertEquals("CUSTOMER", details.json().path("user").path("role").asText());
+        String statusPath = "/api/admin/customers/" + customerId + "/status";
+        assertEquals(200, send("PATCH", statusPath, admin, Map.of("enabled", false)).status());
+        assertEquals(401, send("GET", "/api/profile", customer, null).status());
+        assertEquals(200, send("PATCH", statusPath, admin, Map.of("enabled", true)).status());
+
+        String email = "coordinator@example.com";
+        String password = "Coordinator2026";
+        Map<String, Object> employee = new LinkedHashMap<>(Map.of("fullName", "Test Coordinator",
+                "email", email, "phone", "0790000076", "password", password, "role", "EMPLOYEE",
+                "jobTitle", "Coordinator", "permissions", List.of("VIEW_CUSTOMERS")));
+        Res created = send("POST", "/api/admin/employees", admin, employee);
+        assertEquals(201, created.status(), created.raw());
+        String employeePath = "/api/admin/employees/" + created.json().path("id").asLong();
+        String staff = token(email, password);
+        assertEquals(200, send("GET", "/api/admin/customers", staff, null).status());
+        assertEquals(403, send("GET", "/api/admin/bookings", staff, null).status());
+
+        employee.remove("email");
+        employee.remove("password");
+        employee.put("permissions", List.of("VIEW_BOOKINGS"));
+        assertEquals(200, send("PUT", employeePath, admin, employee).status());
+        assertEquals(403, send("GET", "/api/admin/customers", staff, null).status());
+        assertEquals(200, send("GET", "/api/admin/bookings", staff, null).status());
+        assertEquals(200, send("PATCH", employeePath + "/status", admin, Map.of("enabled", false)).status());
+        assertEquals(401, send("GET", "/api/admin/bookings", staff, null).status());
     }
 
     private String token(String email, String password) throws Exception {

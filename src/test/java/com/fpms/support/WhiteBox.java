@@ -94,12 +94,7 @@ public final class WhiteBox {
                              String expected, Action action) {
         String actual = outcome(action);
         boolean pass = expected.equals(actual);
-        String test = StackWalker.getInstance().walk(s -> s
-                .filter(f -> !f.getClassName().equals(WhiteBox.class.getName()))
-                .findFirst()
-                .map(f -> f.getClassName().substring(f.getClassName().lastIndexOf('.') + 1) + "." + f.getMethodName())
-                .orElse("?"));
-        Evidence.record(fr, kind, id, condition, input, expected, actual, pass, test);
+        Evidence.record(fr, kind, id, condition, input, expected, actual, pass, Evidence.testMethod());
         assertEquals(expected, actual, id);
     }
 

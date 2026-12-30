@@ -10,6 +10,7 @@ import java.util.Map;
 
 import static com.fpms.support.Evidence.Kind.BVA;
 import static com.fpms.support.Evidence.Kind.EP;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DisplayName("FR-14 Admin login and role-based access control - black-box (EP & 2-BVA)")
 class Fr14AdminAccessBlackBoxTest extends ApiTestSupport {
@@ -135,5 +136,18 @@ class Fr14AdminAccessBlackBoxTest extends ApiTestSupport {
         bb(FR, BVA, "BVA-14-05", "Admin failed logins = 5 (lock threshold)", "5 wrong passwords then Admin@123",
                 "HTTP 423 - ACCOUNT_LOCKED", post("/api/auth/login", null, Map.of("email", ADMIN, "password", ADMIN_PW)),
                 423, "ACCOUNT_LOCKED");
+    }
+
+    @Test
+    void bva06_adminCanStillSignInAfterFourFailures() {
+        for (int i = 0; i < 4; i++) {
+            assertEquals(401,
+                    post("/api/auth/login", null, Map.of("email", ADMIN, "password", "Wrong123")).status());
+        }
+        Res result = post("/api/auth/login", null, Map.of("email", ADMIN, "password", ADMIN_PW));
+        bb(FR, BVA, "BVA-14-06", "Admin failed logins = 4 (one below lock threshold)",
+                "Four wrong passwords, then the correct test password", "HTTP 200 - administrator token issued",
+                result, 200, null, result.body() != null && result.body().hasNonNull("token")
+                        && "ADMIN".equals(result.body().path("user").path("role").asText()));
     }
 }

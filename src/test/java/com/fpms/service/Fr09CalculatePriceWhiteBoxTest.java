@@ -336,7 +336,16 @@ class Fr09CalculatePriceWhiteBoxTest {
 
     @Test
     void bc29_hourlyRateAt() {
-        check(FR, BRANCH, "BC-09-29", "hourlyRateAt: 60-minute price starting at the slot", "Friday 19:00 with weekend+peak",
+        check(FR, BRANCH, "BC-09-29", "hourlyRateAt: weekend and peak rates both apply", "Friday 19:00",
                 "returns 33.75", () -> f.pricing.hourlyRateAt(falcon, NOW.toLocalDate().plusDays(4).atTime(19, 0), List.of(weekend, peak)));
+    }
+
+    @Test
+    void sc09_slotRateChangesExactlyAtPeakStart() {
+        var date = NOW.toLocalDate().plusDays(1);
+        check(FR, STATEMENT, "SC-09-09", "hourlyRateAt: apply only the rules at the slot start",
+                "Tuesday 17:30 and 18:00 with peak starting at 18:00", "returns 25.00 then 28.75",
+                () -> f.pricing.hourlyRateAt(falcon, date.atTime(17, 30), List.of(peak)) + " then "
+                        + f.pricing.hourlyRateAt(falcon, date.atTime(18, 0), List.of(peak)));
     }
 }

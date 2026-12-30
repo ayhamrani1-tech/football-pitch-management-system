@@ -3,85 +3,85 @@
     "id": "FR-01", "title": "User Registration", "actor": "Visitor",
     "description": "A visitor creates a customer account by entering a full name, an email address, a phone number, a password and the password confirmation. The system validates every field, stores the password as a BCrypt hash, creates an empty customer profile, sends a welcome notification and signs the new customer in by returning a JWT access token.",
     "preconditions": ["The visitor is not signed in.", "The email address is not registered to another account."],
-    "rules": ["Full name: 2-100 characters; letters, spaces, apostrophes, dots and hyphens only.", "Email: valid format, at most 120 characters, unique (case-insensitive).", "Phone: 7-15 digits, optional leading +, spaces and dashes allowed.", "Password: 8-64 characters containing at least one letter and one digit; confirmation must match.", "New accounts always receive the CUSTOMER role."],
+    "rules": ["Full name: 2-100 characters, starts with a letter; letters, spaces, apostrophes, dots and hyphens only.", "Email: valid format, at most 120 characters, unique (case-insensitive).", "Phone: 7-15 digits, optional leading +, spaces and dashes allowed.", "Password: 8-64 characters containing at least one letter and one digit; confirmation must match.", "New accounts always receive the CUSTOMER role."],
     "implementation": ["AuthController.register", "AuthService.register", "ValidationRules.validateRegistration"]
   },
   {
     "id": "FR-02", "title": "Login and Logout", "actor": "Customer, Employee, Administrator",
     "description": "A registered user signs in with email and password and receives a signed JWT (HMAC-SHA256, configurable lifetime of 480 minutes by default) containing the user id, role and a unique token id. Wrong credentials produce one generic message so that the existence of an account is not revealed. After five consecutive failures the account is locked for 15 minutes. Logging out revokes the token id so that the same token can no longer be used.",
     "preconditions": ["The user account exists and is enabled (for successful login).", "For logout, the user holds a valid token."],
-    "rules": ["Email comparison is case-insensitive.", "Blank email or password is rejected with CREDENTIALS_REQUIRED.", "5 failed attempts lock the account for 15 minutes (HTTP 423 ACCOUNT_LOCKED).", "Deactivated accounts cannot sign in (HTTP 403).", "Revoked, expired, tampered or disabled-user tokens are rejected with HTTP 401."],
+    "rules": ["Email comparison is case-insensitive.", "Missing or blank email and missing or empty password are rejected with CREDENTIALS_REQUIRED.", "By default the fifth consecutive failure starts a 15-minute lock and still returns HTTP 401; subsequent login attempts during the lock return HTTP 423 ACCOUNT_LOCKED.", "Deactivated accounts cannot sign in (HTTP 403 for otherwise valid credentials).", "Revoked, expired, invalid or disabled-user tokens do not authenticate."],
     "implementation": ["AuthController.login/logout/me", "AuthService.login/logout", "JwtService", "JwtAuthenticationFilter", "TokenRevocationService"]
   },
   {
     "id": "FR-03", "title": "Manage Customer Profile", "actor": "Customer",
     "description": "A signed-in customer views the profile (account details plus total bookings, upcoming bookings and unread notifications), updates name, phone, city, date of birth and preferred position, and changes the password after confirming the current one.",
     "preconditions": ["The customer is signed in with a valid token."],
-    "rules": ["City at most 60 characters; preferred position at most 30 characters; blank optional values are stored as empty.", "Date of birth must give an age between 10 and 100 years and cannot be in the future.", "Password change requires the correct current password; the new password follows the registration rules and must differ from the current one."],
-    "implementation": ["CustomerController.profile/updateProfile/changePassword", "ProfileService", "ValidationRules.validateProfile"]
+    "rules": ["The updated name and phone must pass registration field validation. Trimmed city and preferred position have maxima of 60 and 30 characters; blank optional text is stored as null.", "If supplied, date of birth must give an age between 10 and 100 years and cannot be in the future.", "Password change requires the correct current password; the new password follows the registration rules, must differ from the current one, and must match its confirmation."],
+    "implementation": ["CustomerController.profile/updateProfile/changePassword", "ProfileService.get/update/validateProfile/changePassword", "ValidationRules.validateName/validatePhone/validatePassword"]
   },
   {
     "id": "FR-04", "title": "Browse Available Pitches", "actor": "Visitor, Customer",
     "description": "Anyone can list the active pitches of the facility with name, size, surface, capacity, hourly price, opening hours, facilities, cover image and a short description. When a date is supplied the list shows how many free slots each pitch has that day and, optionally, only pitches that still have free slots.",
-    "preconditions": ["At least one pitch exists. No sign-in is required."],
-    "rules": ["Inactive pitches are never listed publicly.", "Dates before today or more than 30 days ahead have no bookable slots.", "Pitches are sorted by name."],
-    "implementation": ["PublicController.browse", "PitchService.browse", "DtoMapper.pitchSummary"]
+    "preconditions": ["No sign-in is required; the active pitch list may be empty."],
+    "rules": ["Inactive pitches are never listed publicly.", "Dates before today or beyond the configured advance window (30 days by default) have no bookable slots.", "Pitches are sorted by name."],
+    "implementation": ["PublicController.browse", "PitchService.browse", "AvailabilityService.availability", "DtoMapper.pitchSummary"]
   },
   {
     "id": "FR-05", "title": "Search and Filter Pitches", "actor": "Visitor, Customer",
-    "description": "The pitch list can be narrowed by free text (name, location or description), pitch size, surface type, minimum and maximum hourly price, and by a requested date, start time and duration so that only pitches free at that time are returned.",
+    "description": "Filter active pitches by free text (name, location or description), pitch size, surface and hourly price. A selected date adds slot counts. A date and start time add requested-slot availability; enable onlyAvailable to exclude pitches that are not available.",
     "preconditions": ["No sign-in is required."],
-    "rules": ["Prices must be non-negative and minimum price cannot exceed maximum price.", "A start time or duration requires a date; duration must be 1-480 minutes.", "Unknown enumeration values (size, surface) are rejected with MALFORMED_REQUEST.", "Filters are combined with logical AND."],
-    "implementation": ["PitchService.browse/validateFilter/matchesFilter/isRequestedSlotFree"]
+    "rules": ["Prices must be non-negative; bounds are inclusive and minimum price cannot exceed maximum price.", "Start time requires a date; a supplied duration also requires a start time and must be 1-480 minutes at the filter-input level.", "Requested-slot availability additionally applies booking policy (including duration bounds and alignment). If duration is omitted, the requested slot uses the policy minimum.", "Unknown enumeration values (size, surface) are rejected with MALFORMED_REQUEST. Multiple supplied filters are combined with AND."],
+    "implementation": ["PublicController.browse", "PitchService.browse/validateFilter/matchesFilter/isRequestedSlotFree", "AvailabilityService.validateBooking"]
   },
   {
     "id": "FR-06", "title": "View Pitch Details", "actor": "Visitor, Customer, Administrator",
     "description": "The pitch details page shows the full description, location, size, surface, capacity, hourly price, facilities, the image gallery, the weekly opening schedule (pitch hours intersected with facility working hours) and the pricing rules that can apply to the pitch.",
-    "preconditions": ["The pitch exists. Inactive pitches are visible to staff only."],
-    "rules": ["Unknown or inactive pitch ids return HTTP 404 to the public.", "Staff with the admin endpoint can open inactive pitches."],
+    "preconditions": ["The pitch must exist for successful retrieval. Viewing an inactive pitch requires the ADMIN role."],
+    "rules": ["Unknown or inactive pitch IDs return HTTP 404 to the public; a non-numeric path ID is malformed.", "An administrator can open inactive pitches through the admin endpoint.", "Weekly opening times are the intersection of pitch and facility hours on open days. Windows that only touch have no overlap; details mark the day closed."],
     "implementation": ["PublicController.details", "AdminController.pitch", "PitchService.details", "PricingService.rulesForPitch"]
   },
   {
     "id": "FR-07", "title": "View Available Time Slots", "actor": "Visitor, Customer",
     "description": "For a chosen pitch and date the system returns every 30-minute slot between the effective opening and closing time with its status (AVAILABLE, BOOKED, BLOCKED or PAST), the hourly rate of the slot after pricing rules and, for blocked slots, the reason.",
     "preconditions": ["The pitch exists and is active."],
-    "rules": ["Effective hours = pitch hours intersected with the facility working hours of that weekday.", "Slots starting before now + 30 minutes lead time, or more than 30 days ahead, are PAST.", "Slots overlapping PENDING, CONFIRMED or COMPLETED bookings are BOOKED; slots overlapping maintenance, blocked periods or holidays are BLOCKED.", "On a closed day open=false and no slots are returned."],
-    "implementation": ["PublicController.availability", "PitchService.availability", "AvailabilityService"]
+    "rules": ["Effective hours = pitch hours intersected with the facility working hours of that weekday.", "Slots starting before the configured lead time (default 30 minutes) or beyond the advance window (default 30 days) are PAST.", "For the remaining slots, an occupying PENDING, CONFIRMED or COMPLETED booking takes precedence as BOOKED, followed by an overlapping block as BLOCKED; otherwise the slot is AVAILABLE.", "On a closed day open=false and no slots are returned."],
+    "implementation": ["PublicController.availability", "PitchService.availability", "AvailabilityService.availability/operatingWindow", "PricingService.hourlyRateAt"]
   },
   {
     "id": "FR-08", "title": "Create a Reservation", "actor": "Customer",
     "description": "A signed-in customer reserves a pitch by choosing date, start time and duration (and optional notes). The system validates the request against the booking policy, locks the pitch row, re-checks availability, calculates the price, stores the booking with a unique reference (FP-yyMMdd-XXXXX) and an UNPAID cash payment record, and notifies the customer. The booking is PENDING until staff confirm it, or CONFIRMED immediately when auto-confirm is enabled.",
     "preconditions": ["The customer is signed in with the CUSTOMER role.", "The pitch exists and is active."],
-    "rules": ["Start time on a 30-minute boundary; duration 60-180 minutes in 30-minute steps.", "Start at least 30 minutes from now and at most 30 days ahead.", "The booking must lie within the effective opening hours.", "Notes at most 500 characters.", "Staff accounts cannot create customer bookings (HTTP 403)."],
-    "implementation": ["CustomerController.createBooking", "BookingService.create/validateRules/generateReference"]
+    "rules": ["Start time on a 30-minute boundary; duration in 30-minute steps between the policy minimum and maximum (60-180 minutes by default).", "The policy controls lead time and the date horizon (default: at least 30 minutes from now and up to 30 days ahead).", "The booking must lie within the effective opening hours on the same day.", "Trimmed notes may have at most 500 characters.", "Staff accounts cannot create customer bookings (HTTP 403)."],
+    "implementation": ["CustomerController.createBooking", "BookingService.create/requireBookingInputs/generateReference", "AvailabilityService.validateBooking/validateRules/checkConflicts"]
   },
   {
     "id": "FR-09", "title": "Calculate Booking Price", "actor": "Visitor, Customer, Administrator",
     "description": "The price of a reservation is calculated per 30-minute segment from the pitch hourly rate. For every segment the percentages of all applicable active pricing rules (weekend, peak hour, promotion; global or pitch-specific, optionally limited by days, time window and validity dates) are added and applied. The total is never negative and is rounded half-up to two decimals. Customers can request a quote before booking; administrators manage the pricing rules.",
     "preconditions": ["The pitch exists. Pricing rules are optional."],
-    "rules": ["Segment price = hourly rate / 2 x (1 + sum of rule percentages / 100), minimum 0.", "Rule percentage must be between -90 and +200; time windows must be aligned and ordered; validity dates ordered.", "The stored booking price equals the quoted price at booking time.", "Demo rules: Weekend +20% (Fri, Sat), Peak hours +15% (18:00-22:00), Morning saver -20% (Sun-Thu 08:00-12:00)."],
-    "implementation": ["PublicController.quote", "BookingService.quote", "PricingService.calculate/ruleApplies/validateRule"]
+    "rules": ["Segment price = hourly rate / 2 x (1 + sum of rule percentages / 100), minimum 0.", "Rule percentage must be between -90 and +200; if supplied, both window times must align and be ordered; validity dates may not be reversed.", "The quote and stored booking use the same pricing logic; the amount can change if the price or applicable rules change before booking."],
+    "implementation": ["PublicController.quote", "BookingService.quote", "PricingService.calculate/ruleApplies/validateRule/createRule/updateRule/deleteRule"]
   },
   {
     "id": "FR-10", "title": "Prevent Overlapping Reservations", "actor": "System",
     "description": "The system guarantees that a pitch is never reserved twice for overlapping time. Booking creation and rescheduling take a pessimistic write lock on the pitch row, then search for overlapping active bookings and blocked periods inside the same transaction. On PostgreSQL an exclusion constraint (btree_gist, tsrange [start, end)) rejects any overlapping active booking even if the application check were bypassed.",
     "preconditions": ["A booking or blocked period may already exist for the pitch."],
     "rules": ["Two intervals overlap when newStart < existingEnd and existingStart < newEnd (touching intervals do not overlap).", "Only PENDING, CONFIRMED and COMPLETED bookings occupy a slot; cancelled and rejected bookings free it.", "Overlap with a booking returns HTTP 409 SLOT_UNAVAILABLE; overlap with a block returns HTTP 409 SLOT_BLOCKED.", "A database constraint violation is reported as HTTP 409 DATA_CONFLICT."],
-    "implementation": ["BookingService.create/reschedule/checkConflicts", "PitchRepository.findByIdForUpdate", "BookingRepository.findOverlapping", "V3__booking_overlap_exclusion.sql"]
+    "implementation": ["BookingService.create/reschedule", "AvailabilityService.validateBooking/checkConflicts/overlaps", "PitchRepository.findByIdForUpdate", "BookingRepository.findOverlapping", "BlockedTimeRepository.findOverlapping", "V3__booking_overlap_exclusion.sql (PostgreSQL)"]
   },
   {
     "id": "FR-11", "title": "View Booking History", "actor": "Customer",
     "description": "A signed-in customer lists the own reservations filtered by scope (ALL, UPCOMING, PAST, CANCELLED) and opens a single booking by reference with its payment information. Bookings of other customers are never revealed.",
     "preconditions": ["The customer is signed in."],
-    "rules": ["UPCOMING = PENDING or CONFIRMED and not yet ended; PAST = COMPLETED or ended; CANCELLED = CANCELLED or REJECTED.", "Upcoming bookings are sorted by start time ascending, the others descending.", "References are matched case-insensitively; another customer's reference returns HTTP 404."],
-    "implementation": ["CustomerController.myBookings/myBooking", "BookingService.myBookings/myBooking/matchesScope"]
+    "rules": ["CANCELLED and REJECTED are assigned to CANCELLED first; otherwise COMPLETED or ended (end at or before now) are PAST, and the rest are UPCOMING. ALL does not filter these categories.", "Upcoming bookings are sorted by start time ascending; the other scopes use repository order (start descending).", "Reference input is trimmed and normalised to uppercase; another customer's reference returns HTTP 404."],
+    "implementation": ["CustomerController.myBookings/myBooking", "BookingService.myBookings/myBooking/classify/findOwned", "BookingRepository.findByCustomerId"]
   },
   {
     "id": "FR-12", "title": "Cancel a Booking", "actor": "Customer",
-    "description": "A customer cancels an own PENDING or CONFIRMED booking up to the cancellation deadline (24 hours before the start) with an optional reason. The slot is released immediately and a cancellation notification is created.",
+    "description": "A customer cancels an own PENDING or CONFIRMED booking up to the configured cancellation deadline (24 hours before the start by default) with an optional reason. The slot is released and a cancellation notification is created.",
     "preconditions": ["The customer is signed in and owns the booking.", "The booking is PENDING or CONFIRMED."],
-    "rules": ["Cancellation is allowed only while start time - now >= 24 hours (HTTP 422 CANCELLATION_DEADLINE_PASSED otherwise).", "Completed, rejected or already cancelled bookings cannot be cancelled (HTTP 409 INVALID_STATUS_TRANSITION).", "Reason at most 500 characters."],
-    "implementation": ["CustomerController.cancel", "BookingService.cancelByCustomer", "BookingStatus.canTransitionTo"]
+    "rules": ["Cancellation is allowed at or before the deadline (HTTP 422 CANCELLATION_DEADLINE_PASSED when too late).", "Completed, rejected or already cancelled bookings cannot be cancelled (HTTP 409 INVALID_STATUS_TRANSITION).", "An optional trimmed reason may have at most 500 characters."],
+    "implementation": ["CustomerController.cancel", "BookingService.cancelByCustomer/findOwned/validateReason/isWithinCancellationWindow"]
   },
   {
     "id": "FR-13", "title": "Notifications", "actor": "Customer, Administrator",
@@ -99,44 +99,44 @@
   },
   {
     "id": "FR-15", "title": "Manage Pitches", "actor": "Administrator",
-    "description": "The administrator creates, edits, activates, deactivates and deletes pitches and manages their images (PNG, JPEG or WEBP up to 5 MB, verified by file signature).",
+    "description": "The administrator creates, edits, activates, deactivates and deletes pitches and manages their images (PNG, JPEG or WebP up to 5 MiB, verified by file signature).",
     "preconditions": ["The administrator is signed in."],
-    "rules": ["Name 3-100 characters and unique (case-insensitive); description 10-2000; location 3-200.", "Hourly price 10.00-1000.00; capacity at least the minimum players of the size and at most 30.", "Opening times aligned to 30 minutes, closing after opening, open period at least 60 minutes.", "A pitch with upcoming bookings cannot be deleted; a pitch with booking history should be deactivated instead."],
-    "implementation": ["AdminController pitch endpoints", "PitchService.create/update/setActive/delete", "ImageStorageService"]
+    "rules": ["Name 3-100 characters and unique (case-insensitive); description 10-2000; location 3-200.", "Hourly price 10.00-1000.00, at most two decimal places; capacity at least the minimum players of the size and at most 30.", "Opening times aligned to 30 minutes, closing after opening, open period at least 60 minutes.", "A pitch with upcoming bookings or booking history cannot be deleted; it can be deactivated instead.", "At most eight images per pitch; optional image captions may have up to 150 characters."],
+    "implementation": ["AdminController.createPitch/updatePitch/setPitchStatus/deletePitch/uploadImage/deleteImage", "PitchService.create/update/setActive/delete/validate/addImage/deleteImage", "ImageStorageService.store/deleteIfLocal"]
   },
   {
     "id": "FR-16", "title": "Manage Booking Requests", "actor": "Administrator, Employee (MANAGE_BOOKINGS / VIEW_BOOKINGS)",
-    "description": "Staff search and filter reservations (reference, customer, pitch, status, date range, paging), confirm or reject pending requests, cancel bookings on behalf of the facility, mark bookings that took place as completed, and reschedule bookings to a free slot with automatic re-pricing. Customers are notified of every change.",
+    "description": "Staff search and filter reservations, confirm or reject pending requests, cancel bookings, mark started bookings as completed, or move an open booking to a free slot on the same pitch with automatic re-pricing. Customers are notified of status changes and rescheduling.",
     "preconditions": ["The staff member is signed in with VIEW_BOOKINGS (search) or MANAGE_BOOKINGS (changes)."],
-    "rules": ["Allowed transitions: PENDING to CONFIRMED, REJECTED or CANCELLED; CONFIRMED to COMPLETED or CANCELLED.", "Rejection and staff cancellation require a reason of at most 500 characters.", "A booking can be completed only after it has started.", "Rescheduling follows all FR-08 and FR-10 rules; an unpaid payment amount follows the new price.", "Page size is clamped to 1-100."],
-    "implementation": ["AdminController booking endpoints", "BookingService.search/confirm/reject/cancelByStaff/complete/reschedule"]
+    "rules": ["Search uses a trimmed, lowercased SQL LIKE pattern (%term%) across booking reference and customer name, email or phone; it does not search the pitch name. Pitch ID, status and start-date filters combine with AND; both date bounds are inclusive.", "Results are sorted by start descending; page index is clamped to at least 0 and page size to 1-100.", "Allowed transitions: PENDING to CONFIRMED, REJECTED or CANCELLED; CONFIRMED to COMPLETED or CANCELLED. Completion is allowed at or after the scheduled start.", "Rejection and staff cancellation require a non-blank trimmed reason of at most 500 characters.", "Only open bookings can be rescheduled; availability excludes the booking being moved. Payment amount is updated unless the payment is PAID or REFUNDED."],
+    "implementation": ["AdminController.bookings/booking/confirm/reject/cancel/complete/reschedule", "BookingService.search/buildSpec/get/confirm/reject/cancelByStaff/complete/reschedule", "BookingStatus.canTransitionTo"]
   },
   {
     "id": "FR-17", "title": "Working Hours and Schedules", "actor": "Administrator, Employee (MANAGE_SCHEDULE / VIEW_SCHEDULE)",
     "description": "Staff maintain the facility working hours for each weekday (open or closed, opening and closing time) and view a day, week or month calendar of bookings and blocked periods, optionally filtered by pitch.",
-    "preconditions": ["The staff member is signed in with VIEW_SCHEDULE (calendar) or MANAGE_SCHEDULE (changes)."],
-    "rules": ["Times aligned to 30 minutes, closing after opening, open period at least 60 minutes; a day may appear only once.", "Calendar range: end not before start, at most 62 days.", "New hours apply to new bookings and to slot availability immediately."],
-    "implementation": ["AdminController.workingHours/updateWorkingHours/schedule", "ScheduleService"]
+    "preconditions": ["The staff member is signed in with VIEW_SCHEDULE to read hours or the calendar, or MANAGE_SCHEDULE to update hours."],
+    "rules": ["An update contains at least one weekday; each supplied day has opening and closing times aligned to 30 minutes, in order, at least 60 minutes apart. A weekday may appear only once.", "Calendar range: both dates required, the end may be at most 62 days after the start, and both calendar dates are included.", "Calendar bookings are included by start date; intersecting blocks are included, including facility-wide blocks when a pitch is selected.", "New hours apply to new bookings and slot availability."],
+    "implementation": ["AdminController.workingHours/updateWorkingHours/schedule", "ScheduleService.workingHours/updateWorkingHours/validateWorkingHours/isAligned/events"]
   },
   {
-    "id": "FR-18", "title": "Maintenance and Blocked Time", "actor": "Administrator, Employee (MANAGE_SCHEDULE)",
-    "description": "Staff block a pitch for MAINTENANCE or a private event (BLOCKED), or close the whole facility for a HOLIDAY. If the period overlaps active bookings the request is refused unless staff ask to cancel them, in which case the bookings are cancelled and the customers notified. Blocks can be listed and removed.",
-    "preconditions": ["The staff member is signed in with MANAGE_SCHEDULE."],
-    "rules": ["Start and end aligned to 30 minutes, end after start and after now, length at most 31 days.", "MAINTENANCE and BLOCKED require a pitch; HOLIDAY applies to every pitch and cannot name one.", "Reason 3-300 characters."],
-    "implementation": ["AdminController blocked-time endpoints", "ScheduleService.createBlock/deleteBlock/blocks/validateBlock"]
+    "id": "FR-18", "title": "Maintenance and Blocked Time", "actor": "Administrator, Employee (MANAGE_SCHEDULE / VIEW_SCHEDULE)",
+    "description": "Staff block one pitch or the whole facility for MAINTENANCE or BLOCKED time; HOLIDAY always applies to the whole facility. If the period overlaps open bookings, the request is refused unless staff opt to cancel them, in which case the bookings are cancelled and customers are notified. Blocks can be listed and removed.",
+    "preconditions": ["The staff member is signed in with MANAGE_SCHEDULE to create or remove blocks, or VIEW_SCHEDULE to list them."],
+    "rules": ["Start and end are required. The end must be strictly after the start and now; the exact duration cannot exceed 31 days. Block times do not have to align to half-hour slots.", "MAINTENANCE and BLOCKED may supply an existing pitch ID or omit it for the whole facility; HOLIDAY cannot supply a pitch ID.", "A trimmed reason must have 3-300 characters.", "Conflict cancellation applies to open (PENDING and CONFIRMED) bookings. Creation locks the affected pitch rows before checking conflicts, acquiring facility-wide locks in pitch ID order."],
+    "implementation": ["AdminController.blocks/createBlock/deleteBlock", "ScheduleService.createBlock/deleteBlock/blocks/validateBlock", "PitchRepository.findByIdForUpdate/lockAllInIdOrder"]
   },
   {
     "id": "FR-19", "title": "Payments", "actor": "Customer, Administrator, Employee (CONFIRM_PAYMENTS)",
     "description": "No online payment is used. Every booking starts with an UNPAID payment for cash at the facility. A customer may report a manual bank transfer (status PENDING_VERIFICATION). Only staff can confirm a payment as PAID (cash or verified transfer) and record a refund for a paid booking that was cancelled or rejected.",
     "preconditions": ["A booking with its payment record exists."],
-    "rules": ["Transfer note 4-300 characters; only an UNPAID payment can be reported.", "Confirmation only for PENDING, CONFIRMED or COMPLETED bookings and not twice (HTTP 409 ALREADY_PAID).", "Refund only for PAID payments of CANCELLED or REJECTED bookings.", "Customers can never mark a payment as paid (HTTP 403)."],
-    "implementation": ["CustomerController.reportPayment", "AdminController payment endpoints", "PaymentService"]
+    "rules": ["The owning customer can report only an UNPAID payment on a PENDING or CONFIRMED booking; trimmed transfer note is 4-300 characters.", "Confirmation only for PENDING, CONFIRMED or COMPLETED bookings; already PAID or REFUNDED payments cannot be confirmed.", "Refund only for PAID payments of CANCELLED or REJECTED bookings; optional staff confirmation/refund notes have a trimmed limit of 300 characters.", "Customers cannot confirm a payment as PAID (HTTP 403)."],
+    "implementation": ["CustomerController.reportPayment", "AdminController.payments/confirmPayment/refund", "PaymentService.list/submitManualPayment/confirm/refund/validateNote"]
   },
   {
     "id": "FR-20", "title": "Reports", "actor": "Administrator, Employee (VIEW_REPORTS)",
     "description": "Management reports for a chosen period: totals (bookings, effective bookings, completed, cancelled, rejected, cancellation rate, revenue from paid payments, booked hours, new and active customers), a daily, weekly or monthly trend, top pitches, utilisation per pitch (booked hours versus available hours) and customer activity, plus a CSV export of the bookings.",
     "preconditions": ["The staff member is signed in with VIEW_REPORTS."],
-    "rules": ["Both dates are required; end not before start; at most 366 days.", "Revenue counts only PAID payments; refunded payments count as 0.", "CSV values are escaped and protected against spreadsheet formula injection."],
-    "implementation": ["AdminController.report/exportCsv", "ReportService"]
+    "rules": ["Both dates required; the end cannot precede the start; the period may contain at most 366 calendar days inclusive. It filters on booking start date.", "Revenue counts only PAID payments; refunded payments count as 0.", "CSV values are escaped and protected against spreadsheet formula injection."],
+    "implementation": ["AdminController.report/exportCsv", "ReportService.generate/build/validateRange/exportCsv"]
   }
 ]

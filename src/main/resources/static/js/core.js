@@ -244,7 +244,7 @@ export function formValues(form) {
     for (const el of form.elements) {
         if (!el.name || el.disabled) continue;
         if (el.type === "checkbox") {
-            if (el.dataset.group) {
+            if (el.hasAttribute("data-group")) {
                 values[el.name] = values[el.name] || [];
                 if (el.checked) values[el.name].push(el.value);
             } else {

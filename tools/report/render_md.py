@@ -1,6 +1,7 @@
 """Renders the document model to GitHub-flavoured Markdown."""
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 import model as m
@@ -11,7 +12,7 @@ MERMAID_RIGHT = {"1": "||", "0..1": "o|", "0..*": "o{"}
 
 
 def cell(value) -> str:
-    return str(value).replace("|", "\\|").replace("\n", "<br>")
+    return escape(str(value), quote=False).replace("\\", "\\\\").replace("|", "\\|").replace("\n", "<br>")
 
 
 def render_blocks(blocks: list, numbered: bool = True) -> str:
@@ -29,13 +30,13 @@ def render_blocks(blocks: list, numbered: bool = True) -> str:
                 chapter += 1
                 section = 0
                 prefix = f"{chapter}. " if numbered and not b.text.startswith("Appendix") else ""
-                out += [f"{'##' if numbered else '#'} {prefix}{b.text}", ""]
+                out += [f"{'#' if not numbered and chapter == 1 else '##'} {prefix}{b.text}", ""]
             elif b.level == 2:
                 section += 1
                 prefix = f"{chapter}.{section} " if numbered else ""
-                out += [f"{'###' if numbered else '##'} {prefix}{b.text}", ""]
+                out += [f"{'###' if numbered or chapter > 1 else '##'} {prefix}{b.text}", ""]
             else:
-                out += [f"{'####' if numbered else '###'} {b.text}", ""]
+                out += [f"#### {b.text}", ""]
         elif isinstance(b, m.Para):
             out += [f"_{b.text}_" if b.style == "note" else b.text, ""]
         elif isinstance(b, m.Bullets):

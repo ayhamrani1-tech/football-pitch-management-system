@@ -7,8 +7,8 @@ mvnw.cmd clean verify
 ```
 
 The build fails if any test fails or if JaCoCo line coverage drops below 80 % or branch coverage below 75 %.
-Actual numbers from the last run are in [TEST_EXECUTION_RESULTS.md](TEST_EXECUTION_RESULTS.md) and
-[COVERAGE_REPORT.md](COVERAGE_REPORT.md).
+Actual numbers from the recorded run are in the
+[final report](submission/Football_Pitch_Management_System_Final_Report.md).
 
 ## Test levels
 
@@ -98,4 +98,4 @@ JaCoCo instruments all tests. `mvn verify` produces `target/site/jacoco/index.ht
 ## Defect handling
 
 A defect found by a test is fixed in the code, never by weakening the test. Defects found during the project are
-listed in the submission report (section "Defects found and fixed").
+listed in [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md#defects-found-and-fixed).

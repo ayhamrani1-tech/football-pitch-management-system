@@ -1,6 +1,8 @@
 package com.fpms.support;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.platform.commons.annotation.Testable;
+import org.junit.platform.commons.support.AnnotationSupport;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -23,8 +25,27 @@ public final class Evidence {
 
     private static final Path FILE = Paths.get("target", "test-evidence", "evidence.jsonl");
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final StackWalker STACK = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
     private Evidence() {
+    }
+
+    static String testMethod() {
+        return STACK.walk(frames -> frames.filter(Evidence::isTestMethod).findFirst()
+                .map(frame -> frame.getDeclaringClass().getSimpleName() + "." + frame.getMethodName())
+                .orElseThrow(() -> new IllegalStateException("Evidence must be recorded by a JUnit test method")));
+    }
+
+    private static boolean isTestMethod(StackWalker.StackFrame frame) {
+        if (!frame.getClassName().startsWith("com.fpms.") || frame.getMethodName().startsWith("lambda$")) {
+            return false;
+        }
+        try {
+            return AnnotationSupport.isAnnotated(frame.getDeclaringClass().getDeclaredMethod(frame.getMethodName(),
+                    frame.getMethodType().parameterArray()), Testable.class);
+        } catch (NoSuchMethodException ignored) {
+            return false;
+        }
     }
 
     public static synchronized void record(String requirement, Kind kind, String id, String condition, String input,

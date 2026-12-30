@@ -1,48 +1,87 @@
 # Football Pitch Management System
 
+## Project description
+
 A web application for booking football pitches and managing a sports facility, built as a Software Engineering
-university project. Customers browse pitches, check real-time availability, book and cancel slots and receive
-notifications; staff manage pitches, booking requests, schedules, maintenance periods, payments, pricing, employees and
-reports. Payments are made in cash at the facility or by manual transfer confirmed by staff - there is no online payment.
+university project. Customers browse and filter pitches, check real-time availability, get live price quotes, book and
+cancel slots, view their booking history and receive notifications. Staff manage pitches, booking requests, schedules,
+working hours, maintenance periods, payments, pricing, customers, employees and reports.
 
-## Features
+Payments are made in cash at the facility or by manual transfer confirmed by staff; there is no online payment.
+Double booking is prevented by a pessimistic row lock on the pitch, an overlap query and, on PostgreSQL, a
+`btree_gist` exclusion constraint.
 
-**Customer portal** - registration and login, profile management, pitch browsing with search and filters
-(text, size, surface, price, availability at a given time), pitch details with photos and facilities, a 30-minute slot
-grid, live price quotes, booking with a unique reference, cancellation within the deadline, booking history and in-app
-notifications.
+## Technology stack
 
-**Administration portal** - dashboard, pitch management with image upload, booking request handling (confirm, reject,
-cancel, complete, reschedule), schedule calendar and working hours, maintenance/blocked/holiday periods, payment
-confirmation and refunds, customer management, employees with role-based permissions, pricing rules (weekend, peak
-hour, promotion), reports with CSV export, booking-policy settings and an audit log.
+- Java 21, Spring Boot 3.5 (Web, Security, Data JPA, Validation), Lombok
+- PostgreSQL, Flyway
+- JWT authentication (JJWT)
+- HTML, CSS and JavaScript
+- Maven (via the Maven Wrapper)
+- JUnit 5, Mockito, Cucumber 7, H2 (default test database), JaCoCo
 
-**Double-booking prevention** - pessimistic row lock on the pitch, an overlap query, and on PostgreSQL a `btree_gist`
-exclusion constraint, so two active bookings can never overlap on the same pitch, even under concurrent requests.
+## Prerequisites
 
-## Technology
+- JDK 21, with `JAVA_HOME` pointing to it
+- PostgreSQL 14 or newer (tested with 18), needed to run the application
+- Git
 
-Java 21, Spring Boot 3.5 (Web, Security, Data JPA), PostgreSQL, Flyway, JWT, HTML/CSS/JavaScript, Maven,
-JUnit 5, Mockito, Cucumber 7, JaCoCo.
+A separate Maven installation is not required; `mvnw.cmd` (Windows) and `./mvnw` (Linux/macOS) download it.
 
-## Quick start (Windows)
+## PostgreSQL setup
 
-1. Install JDK 21 and PostgreSQL, then create the database: `CREATE DATABASE football_pitch_db;`
-2. Create `config/application-local.yml` (git-ignored) with your database password and a JWT secret:
+Create an empty database:
 
-   ```yaml
-   spring:
-     datasource:
-       password: <your-postgres-password>
-   app:
-     jwt:
-       secret: <random string of at least 32 characters>
-   ```
+```sql
+CREATE DATABASE football_pitch_db;
+```
 
-3. Start the application: `scripts\run-app.bat`
-4. Open <http://localhost:8080/> (customers) or <http://localhost:8080/admin/> (staff).
+Flyway creates the schema and reference data on the first start from `src/main/resources/db/migration/`. The
+PostgreSQL migration enables the `btree_gist` extension, so the database user needs permission to create it, or an
+administrator can run this once in `football_pitch_db`:
 
-Demo accounts (created automatically in an empty database):
+```sql
+CREATE EXTENSION btree_gist;
+```
+
+## Environment configuration
+
+Provide the database password and a JWT secret in one of these ways.
+
+**Local file:** copy `config/application-local.example.yml` to `config/application-local.yml` (git-ignored) and fill
+in your values:
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/football_pitch_db
+    username: postgres
+    password: <your-postgres-password>
+app:
+  jwt:
+    secret: <random string of at least 32 characters>
+```
+
+**Environment variables:**
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/football_pitch_db` | JDBC URL of the database |
+| `DB_USERNAME` | `postgres` | Database user |
+| `DB_PASSWORD` | _(empty)_ | Database password - never commit it |
+| `JWT_SECRET` | _(empty)_ | Token signing secret, at least 32 bytes. If unset, a random key is generated at each start |
+| `SERVER_PORT` | `8080` | HTTP port |
+| `UPLOADS_DIR` | `./data/uploads` | Folder for uploaded pitch images |
+
+## Application startup
+
+```bat
+mvnw.cmd spring-boot:run
+```
+
+On Windows you can also use `scripts\run-app.bat`. On Linux/macOS use `./mvnw spring-boot:run`.
+
+An empty database is filled with demonstration data on the first start. These demo accounts are for evaluation only:
 
 | Role | E-mail | Password |
 |---|---|---|
@@ -52,79 +91,48 @@ Demo accounts (created automatically in an empty database):
 | Customer | `ahmad@example.com` | `Customer@123` |
 | Other demo customers (e.g. `lina@example.com`) | listed under Customers in the admin portal | `Player@123` |
 
-Instead of the local file you can use environment variables:
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/football_pitch_db` | JDBC URL of the database |
-| `DB_USERNAME` | `postgres` | Database user |
-| `DB_PASSWORD` | _(empty)_ | Database password - never commit it |
-| `JWT_SECRET` | _(empty)_ | Token signing secret, at least 32 characters |
-| `SERVER_PORT` | `8080` | HTTP port |
-| `UPLOADS_DIR` | `./data/uploads` | Folder for uploaded pitch images |
-
-Flyway creates and migrates the schema on startup; an empty database is filled with demonstration data.
-Full instructions and deployment notes: [docs/SETUP_AND_DEPLOYMENT.md](docs/SETUP_AND_DEPLOYMENT.md).
-
-## Tests and coverage
-
-| Command | Purpose |
-|---|---|
-| `scripts\run-tests.bat` | Run all automated tests (no PostgreSQL needed - H2 in PostgreSQL mode) |
-| `scripts\generate-coverage.bat` | `mvnw clean verify`: all tests plus JaCoCo check (line >= 80 %, branch >= 75 %); report at `target/site/jacoco/index.html` |
-| `scripts\generate-pdf.bat` | Regenerate the submission report and generated docs from the latest results |
+## Test execution
 
 The suite contains, for each of the 20 functional requirements, Cucumber BDD scenarios, black-box tests
-(equivalence partitioning and 2-BVA) and white-box tests (statement and branch coverage). In addition,
-`UserJourneyEndToEndTest` runs the complete customer and administrator journeys over real HTTP, and
-`BookingEngineEdgeCaseTest` covers every overlap case, closed days, rescheduling and concurrent requests. Actual results of the last
-run are in [docs/TEST_EXECUTION_RESULTS.md](docs/TEST_EXECUTION_RESULTS.md) and
-[docs/COVERAGE_REPORT.md](docs/COVERAGE_REPORT.md).
+(equivalence partitioning and 2-BVA) and white-box tests (statement and branch coverage), plus integration and
+end-to-end tests.
 
-## Submission report
+The default run uses in-memory H2 in PostgreSQL mode and needs no PostgreSQL. The PostgreSQL-only
+exclusion-constraint test is skipped in this mode.
 
-`docs/submission/Football_Pitch_Management_System_Report.pdf` - university report: problem statement, objectives,
-functional and non-functional requirements, architecture, database design with ERD, implementation details,
-screenshots of the running application (`docs/submission/screenshots/`), testing methodology, and for every
-requirement the full BDD description with Tables N-1 (EP), N-2 (2-BVA), N-3 (statement coverage) and N-4 (branch
-coverage), followed by the actual results, JaCoCo coverage, limitations and conclusion. Editable sources: the `.docx`
-and `.md` files in the same folder, generated by `tools/report`. Cover-page placeholders (course, team, instructor,
-date) are set in `docs/submission/report-config.json`.
-
-## Documentation
-
-| Document | Content |
-|---|---|
-| [PROJECT_PROGRESS.md](docs/PROJECT_PROGRESS.md) | Phases, status and final results |
-| [REQUIREMENTS.md](docs/REQUIREMENTS.md) | The 20 functional requirements with rules |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, packages, key flows |
-| [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Tables, constraints, concurrency control |
-| [API_REFERENCE.md](docs/API_REFERENCE.md) | REST endpoints and error codes |
-| [SECURITY.md](docs/SECURITY.md) | Authentication, RBAC, hardening, secrets |
-| [USER_GUIDE.md](docs/USER_GUIDE.md) | How to use both portals |
-| [SETUP_AND_DEPLOYMENT.md](docs/SETUP_AND_DEPLOYMENT.md) | Installation, configuration, deployment |
-| [TEST_STRATEGY.md](docs/TEST_STRATEGY.md) | Test levels and techniques |
-| [BDD_SCENARIOS.md](docs/BDD_SCENARIOS.md) | All Gherkin features with results (generated) |
-| [BLACK_BOX_TEST_CASES.md](docs/BLACK_BOX_TEST_CASES.md) | EP and 2-BVA tables (generated) |
-| [WHITE_BOX_TEST_CASES.md](docs/WHITE_BOX_TEST_CASES.md) | Statement and branch coverage tables (generated) |
-| [TEST_EXECUTION_RESULTS.md](docs/TEST_EXECUTION_RESULTS.md) | Results per suite, class and requirement (generated) |
-| [COVERAGE_REPORT.md](docs/COVERAGE_REPORT.md) | JaCoCo results (generated) |
-
-## Project structure
-
-```
-src/main/java/com/fpms     config, domain, dto, exception, repository, security, service, web
-src/main/resources         application.yml, db/migration (Flyway), static (web pages)
-src/test/java/com/fpms     bdd, blackbox, service (white-box), integration, e2e, support
-src/test/resources         features (Gherkin), application-test.yml
-tools/report               report generator (Python: ReportLab, python-docx)
-scripts                    run-app, run-tests, generate-coverage, generate-pdf
-docs                       documentation and docs/submission (PDF, DOCX, Markdown)
+```bat
+mvnw.cmd clean test
 ```
 
-## Limitations
+Results are written to `target/surefire-reports/` and `target/cucumber-reports/`.
 
-Single facility and currency; no online payment by design; in-app notifications only (no e-mail/SMS); the token
-revocation list is kept in memory; the PostgreSQL exclusion constraint is verified manually because automated tests
-run on H2; end-to-end tests use HTTP and the browser pages were checked manually (no Selenium/Playwright); no load
-testing; Flyway logs a "PostgreSQL 18 is newer than this version" warning on startup (migrations still validate).
+To run the full suite on PostgreSQL, including the exclusion-constraint test, start a disposable PostgreSQL instance
+on `127.0.0.1:55432`, create an empty `fpms_verification` database and enable `btree_gist` in its `public` schema.
+Then, in PowerShell:
+
+```powershell
+$schema = 'fpms_test_' + [Guid]::NewGuid().ToString('N').Substring(0, 12)
+$env:SPRING_DATASOURCE_URL = "jdbc:postgresql://127.0.0.1:55432/fpms_verification?currentSchema=$schema,public"
+$env:SPRING_DATASOURCE_DRIVER_CLASS_NAME = 'org.postgresql.Driver'
+$env:SPRING_FLYWAY_DEFAULT_SCHEMA = $schema
+$env:SPRING_FLYWAY_SCHEMAS = $schema
+# Set SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD for the disposable database.
+.\mvnw.cmd clean verify '-Dfpms.test.postgresql=true'
+```
+
+Test fixture resets on PostgreSQL are restricted to that database and a dedicated `fpms_test_*` schema.
+
+## JaCoCo generation
+
+```bat
+mvnw.cmd clean verify
+```
+
+On Windows you can also use `scripts\generate-coverage.bat`. This runs all tests and enforces the minimum coverage
+of 80% of lines and 75% of branches. The HTML report is at `target/site/jacoco/index.html`, with `jacoco.csv` and
+`jacoco.xml` in the same folder.
+
+## Application URLs
+
+- Main (customer portal): <http://localhost:8080/>
+- Admin portal: <http://localhost:8080/admin/>

@@ -80,6 +80,15 @@ class Fr05SearchFilterBlackBoxTest extends ApiTestSupport {
     }
 
     @Test
+    void ep11_durationWithoutStartTime() {
+        String query = "date=2026-11-10&duration=60";
+        Res result = search(query);
+        bb(FR, EP, "EP-05-11", "Invalid class: duration without a start time", query,
+                "HTTP 400 - VALIDATION_FAILED (startTime)", result, 400, "VALIDATION_FAILED",
+                result.body() != null && result.body().path("fieldErrors").has("startTime"));
+    }
+
+    @Test
     void bva01_maxBelowCheapest() {
         count("BVA-05-01", "Max price = 24.99 (cheapest pitch price - 0.01)", "maxPrice=24.99", 0, true);
     }

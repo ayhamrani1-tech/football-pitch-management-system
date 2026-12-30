@@ -1,9 +1,10 @@
 # Project Progress
 
-Status: **complete** - all phases delivered. Last full build: 2026-11-06 18:57 (`mvnw clean verify`, Java 21.0.12,
-Windows 11).
+For the December 26, 2026 PostgreSQL 18 build and current submission results, see the
+[final university PDF](submission/Football_Pitch_Management_System_Final_Report.pdf).
+The figures below record the November 6, 2026 H2 build.
 
-## Final results (from the last automated run)
+## Previous baseline results
 
 | Metric | Result |
 |---|---|
@@ -18,8 +19,7 @@ Windows 11).
 | Branch coverage (JaCoCo) | 92.8 % - 1,140 of 1,228 branches (required >= 75 %) |
 | Build | `mvnw clean verify` - BUILD SUCCESS, coverage check met |
 
-Detailed and always up-to-date numbers: [TEST_EXECUTION_RESULTS.md](TEST_EXECUTION_RESULTS.md) and
-[COVERAGE_REPORT.md](COVERAGE_REPORT.md) (generated from the build output).
+The earlier detailed reports (`TEST_EXECUTION_RESULTS.md` and `COVERAGE_REPORT.md`) remain in Git history.
 
 ## Phases
 
@@ -36,11 +36,11 @@ Detailed and always up-to-date numbers: [TEST_EXECUTION_RESULTS.md](TEST_EXECUTI
 | 9 | BDD feature files and Cucumber step definitions | Done | `src/test/resources/features`, `com.fpms.bdd` |
 | 10 | Coverage with JaCoCo and thresholds | Done | `target/site/jacoco/index.html` |
 | 11 | Manual verification on PostgreSQL and in the browser | Done | See below |
-| 12 | Documentation (14 documents) and README | Done | `docs/`, `README.md` |
+| 12 | Documentation and README | Done | `docs/`, `README.md` |
 | 13 | Academic report (PDF + editable DOCX/Markdown) | Done | `docs/submission/` |
 | 14 | Scripts | Done | `scripts/run-app.bat`, `run-tests.bat`, `generate-coverage.bat`, `generate-pdf.bat` |
 | 15 | Private GitHub repository | Done | `football-pitch-management-system` (private) |
-| 16 | Completion pass: dashboard per-status counts, live opening hours, responsive fixes, booking-engine edge-case and end-to-end tests, report with ERD and screenshots | Done (local commit, not pushed) | `docs/submission/Football_Pitch_Management_System_Report.pdf` |
+| 16 | Completion pass: dashboard per-status counts, live opening hours, responsive fixes, booking-engine edge-case and end-to-end tests, report with ERD and screenshots | Historical milestone | The original PDF is in Git history; see the [final submission PDF](submission/Football_Pitch_Management_System_Final_Report.pdf) for current evidence. |
 
 ## Manual verification
 

@@ -437,17 +437,17 @@ _Generated from tools/report/requirements.json, the same catalogue used for the 
 | Field | Value |
 |---|---|
 | **Actor(s)** | Administrator, Employee (MANAGE_SCHEDULE) |
-| **Description** | Staff block a pitch for MAINTENANCE or a private event (BLOCKED), or close the whole facility for a HOLIDAY. If the period overlaps active bookings the request is refused unless staff ask to cancel them, in which case the bookings are cancelled and the customers notified. Blocks can be listed and removed. |
+| **Description** | Staff block one pitch or the whole facility for MAINTENANCE or BLOCKED time; HOLIDAY always applies to the whole facility. If the period overlaps open bookings, the request is refused unless staff ask to cancel them, in which case the bookings are cancelled and the customers notified. Blocks can be listed and removed. |
 
 ### Preconditions
 
-- The staff member is signed in with MANAGE_SCHEDULE.
+- The staff member is signed in with MANAGE_SCHEDULE to create or remove blocks, or VIEW_SCHEDULE to list them.
 
 ### Business rules
 
-- Start and end aligned to 30 minutes, end after start and after now, length at most 31 days.
-- MAINTENANCE and BLOCKED require a pitch; HOLIDAY applies to every pitch and cannot name one.
-- Reason 3-300 characters.
+- Start and end are required. End must be after start and after now. The exact duration cannot exceed 31 days. Closure times do not have to align to the reservation slot grid.
+- MAINTENANCE and BLOCKED may specify an existing pitch or apply to the whole facility. HOLIDAY cannot name a pitch.
+- The reason must have 3–300 characters after trimming.
 
 ### Implementation
 

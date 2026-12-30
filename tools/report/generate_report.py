@@ -1,66 +1,87 @@
-"""Generates the submission report (PDF, DOCX, Markdown) and the generated documentation from real test results.
-
-Usage:  python tools/report/generate_report.py [--skip-pdf] [--skip-docx]
-Run the tests first (scripts\\generate-coverage.bat) so that target/ contains fresh results.
-"""
+"""Build the final PDF and editable Markdown from one fresh, complete Maven run."""
 from __future__ import annotations
 
 import argparse
+import io
+import json
+import shutil
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from xml.etree.ElementTree import ParseError
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+import final_content
+import render_md
+import render_pdf
+from results import ROOT
+from strict_results import EvidenceError, load_fresh, refresh_snapshot, require
 
-import content  # noqa: E402
-import render_md  # noqa: E402
-from results import ROOT, load  # noqa: E402
+REPORT_NAME = "Football_Pitch_Management_System_Final_Report"
 
-REPORT_NAME = "Football_Pitch_Management_System_Report"
+
+def _publish(submission: Path, pdf: bytes, markdown: str) -> None:
+    submission.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".final-report-", dir=submission) as directory:
+        staged = Path(directory)
+        new_pdf = staged / f"{REPORT_NAME}.pdf"
+        new_md = staged / f"{REPORT_NAME}.md"
+        final_pdf, final_md = (submission / path.name for path in (new_pdf, new_md))
+        old_pdf = staged / "previous.pdf"
+        new_pdf.write_bytes(pdf)
+        new_md.write_text(markdown, encoding="utf-8", newline="\n")
+        if final_pdf.exists():
+            shutil.copy2(final_pdf, old_pdf)
+        new_pdf.replace(final_pdf)
+        try:
+            new_md.replace(final_md)
+        except OSError:
+            if old_pdf.exists():
+                old_pdf.replace(final_pdf)
+            else:
+                final_pdf.unlink()
+            raise
+    print(f"Generated {final_pdf}")
+    print(f"Generated {final_md}")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--skip-pdf", action="store_true")
-    parser.add_argument("--skip-docx", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Validate and render in memory without writing reports or a snapshot")
+    mode.add_argument("--refresh-snapshot", action="store_true",
+                      help="Also refresh the existing archival results files from this validated run")
     args = parser.parse_args()
 
-    res = load()
-    print(f"Results source : {res.source}")
-    print(f"Test run       : {res.run_info.get('executed', 'Not Run')}")
-    cfg = content.load_config()
-    header = f"{cfg['title']} \u2014 Project Report"
-    footer = cfg["course"] if not cfg["course"].startswith("[") else "Software Engineering Project"
+    try:
+        res, records = load_fresh()
+        report = final_content.build_report(res)
+        markdown = render_md.render_blocks(report, numbered=False)
+        pdf = io.BytesIO()
+        render_pdf.render(report, pdf, final_content.TITLE, "Requirements, BDD and Test Evidence",
+                          numbered=False, all_landscape=True)
+        rendered = pdf.getvalue()
+        require(rendered.startswith(b"%PDF-") and rendered.rstrip().endswith(b"%%EOF"), "ReportLab produced an invalid PDF")
+        require(markdown.count("\n```gherkin\n") == 20, "Markdown does not contain all 20 real Gherkin sources")
+    except (EvidenceError, KeyError, TypeError, json.JSONDecodeError, ParseError, OSError) as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        print(r"Run scripts\generate-coverage.bat and keep the artifacts from that one run.", file=sys.stderr)
+        return 1
 
-    docs = ROOT / "docs"
-    submission = docs / "submission"
-    submission.mkdir(parents=True, exist_ok=True)
+    totals = res.suite_totals()
+    print(f"Validated {len(records)} evidence records and {totals['tests']} Surefire executions "
+          f"from {res.run_info['executed']}.")
+    if args.check:
+        print("PDF and Markdown rendered successfully in memory; no report or snapshot files written.")
+        return 0
 
-    report = content.build_report(res)
-    render_md.render(report, submission / f"{REPORT_NAME}.md")
-    print(f"Markdown       : {submission / (REPORT_NAME + '.md')}")
-
-    render_md.render(content.doc_requirements(), docs / "REQUIREMENTS.md", numbered=False)
-    render_md.render(content.doc_bdd(res), docs / "BDD_SCENARIOS.md", numbered=False)
-    render_md.render(content.doc_cases(res, ("EP", "BVA"), "Black-Box Test Cases (EP and 2-BVA)"),
-                     docs / "BLACK_BOX_TEST_CASES.md", numbered=False)
-    render_md.render(content.doc_cases(res, ("STATEMENT", "BRANCH"), "White-Box Test Cases (Statement and Branch Coverage)"),
-                     docs / "WHITE_BOX_TEST_CASES.md", numbered=False)
-    render_md.render(content.doc_results(res), docs / "TEST_EXECUTION_RESULTS.md", numbered=False)
-    render_md.render(content.doc_coverage(res), docs / "COVERAGE_REPORT.md", numbered=False)
-    print("Generated docs : REQUIREMENTS, BDD_SCENARIOS, BLACK_BOX_TEST_CASES, WHITE_BOX_TEST_CASES, TEST_EXECUTION_RESULTS, COVERAGE_REPORT")
-
-    if not args.skip_docx:
-        import render_docx
-        render_docx.render(report, submission / f"{REPORT_NAME}.docx", header, footer)
-        print(f"DOCX           : {submission / (REPORT_NAME + '.docx')}")
-    if not args.skip_pdf:
-        import render_pdf
-        render_pdf.render(report, submission / f"{REPORT_NAME}.pdf", header, footer)
-        print(f"PDF            : {submission / (REPORT_NAME + '.pdf')}")
-
-    total = res.count()
-    print(f"Test cases     : {total} recorded ({res.count(outcome='Pass')} pass, {res.count(outcome='Fail')} fail, "
-          f"{res.count(outcome='Not Run')} not run)")
+    try:
+        _publish(ROOT / "docs" / "submission", rendered, markdown)
+        if args.refresh_snapshot:
+            refresh_snapshot(res, records)
+            print("Refreshed the existing results snapshot.")
+    except (EvidenceError, OSError) as exc:
+        print(f"[ERROR] Cannot write the final report or requested snapshot: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

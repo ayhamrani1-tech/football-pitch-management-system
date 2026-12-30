@@ -231,6 +231,14 @@
    "executions": 1,
    "passed": 1,
    "failed": 0
+  },
+  {
+   "name": "A duration cannot be used without a start time",
+   "keyword": "Scenario",
+   "line": 43,
+   "executions": 1,
+   "passed": 1,
+   "failed": 0
   }
  ],
  "FR-06": [

@@ -5,6 +5,7 @@ import com.fpms.support.ApiTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.StreamSupport;
@@ -120,5 +121,23 @@ class Fr07ViewSlotsBlackBoxTest extends ApiTestSupport {
                 "Falcon Arena (08:00-23:00), date=2026-11-10", "HTTP 200 - first slot 08:00, last slot 22:30-23:00",
                 r, 200, null, list.get(0).path("start").asText().startsWith("08:00")
                         && last.path("start").asText().startsWith("22:30") && last.path("end").asText().startsWith("23:00"));
+    }
+
+    @Test
+    void bva06_peakRateBeginsAtTheFirstPeakSlot() {
+        Res result = slots("Falcon Arena", "2026-11-10");
+        BigDecimal before = slotRateAt(result, "17:30");
+        BigDecimal at = slotRateAt(result, "18:00");
+        bb(FR, BVA, "BVA-07-06", "Last slot before peak and first slot at peak start",
+                "Falcon Arena on Tuesday; peak begins at 18:00",
+                "HTTP 200 - 17:30 rate 25.00; 18:00 rate 28.75", result, 200, null,
+                before.compareTo(new BigDecimal("25.00")) == 0 && at.compareTo(new BigDecimal("28.75")) == 0,
+                "17:30 rate " + before + "; 18:00 rate " + at);
+    }
+
+    private static BigDecimal slotRateAt(Res result, String time) {
+        return StreamSupport.stream(result.body().path("slots").spliterator(), false)
+                .filter(slot -> slot.path("start").asText().startsWith(time)).findFirst().orElseThrow()
+                .path("hourlyRate").decimalValue();
     }
 }

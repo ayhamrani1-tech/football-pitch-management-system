@@ -11,7 +11,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Restores the H2 test database to the seeded baseline (reference data + demo accounts and pitches). */
+/** Restores an isolated test database to the seeded baseline. */
 @Component
 public class TestDataResetter {
 
@@ -31,17 +31,33 @@ public class TestDataResetter {
     }
 
     public synchronized void reset() {
-        jdbc.execute("SET REFERENTIAL_INTEGRITY FALSE");
-        try {
-            TABLES.forEach(t -> jdbc.execute("TRUNCATE TABLE " + t + " RESTART IDENTITY"));
-        } finally {
-            jdbc.execute("SET REFERENTIAL_INTEGRITY TRUE");
-        }
         try (Connection c = dataSource.getConnection()) {
+            String url = c.getMetaData().getURL();
+            if (url.equals("jdbc:h2:mem:fpms_test") || url.startsWith("jdbc:h2:mem:fpms_test;")) {
+                jdbc.execute("SET REFERENTIAL_INTEGRITY FALSE");
+                try {
+                    TABLES.forEach(t -> jdbc.execute("TRUNCATE TABLE " + t + " RESTART IDENTITY"));
+                } finally {
+                    jdbc.execute("SET REFERENTIAL_INTEGRITY TRUE");
+                }
+            } else if (Boolean.getBoolean("fpms.test.postgresql") && isIsolatedPostgres(c, url)) {
+                String schema = c.getSchema();
+                List<String> qualified = TABLES.stream().map(table -> schema + "." + table).toList();
+                jdbc.execute("TRUNCATE TABLE " + String.join(", ", qualified) + " RESTART IDENTITY");
+            } else {
+                throw new IllegalStateException("Fixture reset requires the in-memory test database or an isolated PostgreSQL test schema");
+            }
             ScriptUtils.executeSqlScript(c, new ClassPathResource("db/migration/common/V2__reference_data.sql"));
         } catch (SQLException e) {
-            throw new IllegalStateException(e);
+            throw new IllegalStateException("Could not reset the test fixtures", e);
         }
         seeder.seed();
+    }
+
+    private static boolean isIsolatedPostgres(Connection connection, String url) throws SQLException {
+        String schema = connection.getSchema();
+        return "fpms_verification".equals(connection.getCatalog())
+                && url.startsWith("jdbc:postgresql://127.0.0.1:55432/fpms_verification?")
+                && schema != null && schema.matches("fpms_test_[a-f0-9]{12}");
     }
 }

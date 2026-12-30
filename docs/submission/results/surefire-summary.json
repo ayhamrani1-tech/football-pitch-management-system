@@ -1,452 +1,452 @@
 [
  {
-  "name": "com.fpms.bdd.CucumberSuite",
-  "short": "CucumberSuite",
-  "category": "bdd",
-  "tests": 118,
+  "tests": 119,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 47.278
+  "name": "com.fpms.bdd.CucumberSuite",
+  "short": "CucumberSuite",
+  "category": "bdd",
+  "time": 38.696
  },
  {
-  "name": "com.fpms.blackbox.Fr01RegistrationBlackBoxTest",
-  "short": "Fr01RegistrationBlackBoxTest",
-  "category": "black-box",
   "tests": 20,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 46.599
+  "name": "com.fpms.blackbox.Fr01RegistrationBlackBoxTest",
+  "short": "Fr01RegistrationBlackBoxTest",
+  "category": "black-box",
+  "time": 24.296
  },
  {
+  "tests": 12,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
   "name": "com.fpms.blackbox.Fr02LoginLogoutBlackBoxTest",
   "short": "Fr02LoginLogoutBlackBoxTest",
   "category": "black-box",
-  "tests": 12,
+  "time": 4.961
+ },
+ {
+  "tests": 18,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 3.235
- },
- {
   "name": "com.fpms.blackbox.Fr03ProfileBlackBoxTest",
   "short": "Fr03ProfileBlackBoxTest",
   "category": "black-box",
-  "tests": 18,
+  "time": 7.164
+ },
+ {
+  "tests": 10,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 4.13
- },
- {
   "name": "com.fpms.blackbox.Fr04BrowsePitchesBlackBoxTest",
   "short": "Fr04BrowsePitchesBlackBoxTest",
   "category": "black-box",
-  "tests": 10,
+  "time": 3.607
+ },
+ {
+  "tests": 19,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 3.271
- },
- {
   "name": "com.fpms.blackbox.Fr05SearchFilterBlackBoxTest",
   "short": "Fr05SearchFilterBlackBoxTest",
   "category": "black-box",
-  "tests": 18,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 2.937
+  "time": 5.889
  },
  {
-  "name": "com.fpms.blackbox.Fr06PitchDetailsBlackBoxTest",
-  "short": "Fr06PitchDetailsBlackBoxTest",
-  "category": "black-box",
-  "tests": 10,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.398
- },
- {
-  "name": "com.fpms.blackbox.Fr07ViewSlotsBlackBoxTest",
-  "short": "Fr07ViewSlotsBlackBoxTest",
-  "category": "black-box",
-  "tests": 11,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.568
- },
- {
-  "name": "com.fpms.blackbox.Fr08CreateReservationBlackBoxTest",
-  "short": "Fr08CreateReservationBlackBoxTest",
-  "category": "black-box",
-  "tests": 21,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.948
- },
- {
-  "name": "com.fpms.blackbox.Fr09CalculatePriceBlackBoxTest",
-  "short": "Fr09CalculatePriceBlackBoxTest",
-  "category": "black-box",
-  "tests": 19,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.449
- },
- {
-  "name": "com.fpms.blackbox.Fr10PreventOverlapBlackBoxTest",
-  "short": "Fr10PreventOverlapBlackBoxTest",
-  "category": "black-box",
-  "tests": 15,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 2.519
- },
- {
-  "name": "com.fpms.blackbox.Fr11BookingHistoryBlackBoxTest",
-  "short": "Fr11BookingHistoryBlackBoxTest",
-  "category": "black-box",
-  "tests": 12,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.366
- },
- {
-  "name": "com.fpms.blackbox.Fr12CancelBookingBlackBoxTest",
-  "short": "Fr12CancelBookingBlackBoxTest",
-  "category": "black-box",
-  "tests": 13,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 3.452
- },
- {
-  "name": "com.fpms.blackbox.Fr13NotificationsBlackBoxTest",
-  "short": "Fr13NotificationsBlackBoxTest",
-  "category": "black-box",
-  "tests": 17,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 2.076
- },
- {
-  "name": "com.fpms.blackbox.Fr14AdminAccessBlackBoxTest",
-  "short": "Fr14AdminAccessBlackBoxTest",
-  "category": "black-box",
-  "tests": 16,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.519
- },
- {
-  "name": "com.fpms.blackbox.Fr15ManagePitchesBlackBoxTest",
-  "short": "Fr15ManagePitchesBlackBoxTest",
-  "category": "black-box",
-  "tests": 24,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 2.542
- },
- {
-  "name": "com.fpms.blackbox.Fr16ManageBookingRequestsBlackBoxTest",
-  "short": "Fr16ManageBookingRequestsBlackBoxTest",
-  "category": "black-box",
-  "tests": 19,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 2.983
- },
- {
-  "name": "com.fpms.blackbox.Fr17WorkingHoursBlackBoxTest",
-  "short": "Fr17WorkingHoursBlackBoxTest",
-  "category": "black-box",
-  "tests": 16,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.768
- },
- {
-  "name": "com.fpms.blackbox.Fr18BlockedTimeBlackBoxTest",
-  "short": "Fr18BlockedTimeBlackBoxTest",
-  "category": "black-box",
-  "tests": 18,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.611
- },
- {
-  "name": "com.fpms.blackbox.Fr19PaymentsBlackBoxTest",
-  "short": "Fr19PaymentsBlackBoxTest",
-  "category": "black-box",
-  "tests": 15,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 2.472
- },
- {
-  "name": "com.fpms.blackbox.Fr20ReportsBlackBoxTest",
-  "short": "Fr20ReportsBlackBoxTest",
-  "category": "black-box",
-  "tests": 12,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 3.126
- },
- {
-  "name": "com.fpms.e2e.UserJourneyEndToEndTest",
-  "short": "UserJourneyEndToEndTest",
-  "category": "e2e",
-  "tests": 2,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 7.524
- },
- {
-  "name": "com.fpms.integration.BookingEngineEdgeCaseTest",
-  "short": "BookingEngineEdgeCaseTest",
-  "category": "supporting",
-  "tests": 13,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 2.67
- },
- {
-  "name": "com.fpms.integration.DemoDataSeederIntegrationTest",
-  "short": "DemoDataSeederIntegrationTest",
-  "category": "supporting",
-  "tests": 4,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 14.583
- },
- {
-  "name": "com.fpms.service.Fr01RegistrationWhiteBoxTest",
-  "short": "Fr01RegistrationWhiteBoxTest",
-  "category": "white-box",
-  "tests": 30,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 11.787
- },
- {
-  "name": "com.fpms.service.Fr02LoginLogoutWhiteBoxTest",
-  "short": "Fr02LoginLogoutWhiteBoxTest",
-  "category": "white-box",
-  "tests": 27,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.414
- },
- {
-  "name": "com.fpms.service.Fr03ProfileWhiteBoxTest",
-  "short": "Fr03ProfileWhiteBoxTest",
-  "category": "white-box",
-  "tests": 23,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.832
- },
- {
-  "name": "com.fpms.service.Fr04BrowseWhiteBoxTest",
-  "short": "Fr04BrowseWhiteBoxTest",
-  "category": "white-box",
-  "tests": 11,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 3.288
- },
- {
-  "name": "com.fpms.service.Fr05SearchFilterWhiteBoxTest",
-  "short": "Fr05SearchFilterWhiteBoxTest",
-  "category": "white-box",
-  "tests": 23,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.615
- },
- {
-  "name": "com.fpms.service.Fr06PitchDetailsWhiteBoxTest",
-  "short": "Fr06PitchDetailsWhiteBoxTest",
-  "category": "white-box",
-  "tests": 10,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 1.14
- },
- {
-  "name": "com.fpms.service.Fr07ViewSlotsWhiteBoxTest",
-  "short": "Fr07ViewSlotsWhiteBoxTest",
-  "category": "white-box",
-  "tests": 15,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.944
- },
- {
-  "name": "com.fpms.service.Fr08CreateReservationWhiteBoxTest",
-  "short": "Fr08CreateReservationWhiteBoxTest",
-  "category": "white-box",
-  "tests": 28,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.942
- },
- {
-  "name": "com.fpms.service.Fr09CalculatePriceWhiteBoxTest",
-  "short": "Fr09CalculatePriceWhiteBoxTest",
-  "category": "white-box",
-  "tests": 37,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.31
- },
- {
-  "name": "com.fpms.service.Fr10PreventOverlapWhiteBoxTest",
-  "short": "Fr10PreventOverlapWhiteBoxTest",
-  "category": "white-box",
-  "tests": 12,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.087
- },
- {
-  "name": "com.fpms.service.Fr11BookingHistoryWhiteBoxTest",
-  "short": "Fr11BookingHistoryWhiteBoxTest",
-  "category": "white-box",
-  "tests": 13,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.157
- },
- {
-  "name": "com.fpms.service.Fr12CancelBookingWhiteBoxTest",
-  "short": "Fr12CancelBookingWhiteBoxTest",
-  "category": "white-box",
   "tests": 14,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 0.205
+  "name": "com.fpms.blackbox.Fr06PitchDetailsBlackBoxTest",
+  "short": "Fr06PitchDetailsBlackBoxTest",
+  "category": "black-box",
+  "time": 7.669
  },
  {
-  "name": "com.fpms.service.Fr13NotificationsWhiteBoxTest",
-  "short": "Fr13NotificationsWhiteBoxTest",
-  "category": "white-box",
-  "tests": 16,
+  "tests": 12,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 0.152
+  "name": "com.fpms.blackbox.Fr07ViewSlotsBlackBoxTest",
+  "short": "Fr07ViewSlotsBlackBoxTest",
+  "category": "black-box",
+  "time": 4.555
  },
  {
-  "name": "com.fpms.service.Fr14AdminAccessWhiteBoxTest",
-  "short": "Fr14AdminAccessWhiteBoxTest",
-  "category": "white-box",
-  "tests": 28,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.338
- },
- {
-  "name": "com.fpms.service.Fr15ManagePitchesWhiteBoxTest",
-  "short": "Fr15ManagePitchesWhiteBoxTest",
-  "category": "white-box",
-  "tests": 40,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.657
- },
- {
-  "name": "com.fpms.service.Fr16ManageBookingsWhiteBoxTest",
-  "short": "Fr16ManageBookingsWhiteBoxTest",
-  "category": "white-box",
-  "tests": 25,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.332
- },
- {
-  "name": "com.fpms.service.Fr17WorkingHoursWhiteBoxTest",
-  "short": "Fr17WorkingHoursWhiteBoxTest",
-  "category": "white-box",
-  "tests": 22,
-  "failures": 0,
-  "errors": 0,
-  "skipped": 0,
-  "time": 0.285
- },
- {
-  "name": "com.fpms.service.Fr18BlockedTimeWhiteBoxTest",
-  "short": "Fr18BlockedTimeWhiteBoxTest",
-  "category": "white-box",
   "tests": 21,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 0.148
+  "name": "com.fpms.blackbox.Fr08CreateReservationBlackBoxTest",
+  "short": "Fr08CreateReservationBlackBoxTest",
+  "category": "black-box",
+  "time": 7.006
  },
  {
-  "name": "com.fpms.service.Fr19PaymentsWhiteBoxTest",
-  "short": "Fr19PaymentsWhiteBoxTest",
-  "category": "white-box",
-  "tests": 24,
+  "tests": 19,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 0.179
+  "name": "com.fpms.blackbox.Fr09CalculatePriceBlackBoxTest",
+  "short": "Fr09CalculatePriceBlackBoxTest",
+  "category": "black-box",
+  "time": 5.779
  },
  {
-  "name": "com.fpms.service.Fr20ReportsWhiteBoxTest",
-  "short": "Fr20ReportsWhiteBoxTest",
-  "category": "white-box",
+  "tests": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr10PreventOverlapBlackBoxTest",
+  "short": "Fr10PreventOverlapBlackBoxTest",
+  "category": "black-box",
+  "time": 6.774
+ },
+ {
+  "tests": 12,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr11BookingHistoryBlackBoxTest",
+  "short": "Fr11BookingHistoryBlackBoxTest",
+  "category": "black-box",
+  "time": 4.936
+ },
+ {
+  "tests": 13,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr12CancelBookingBlackBoxTest",
+  "short": "Fr12CancelBookingBlackBoxTest",
+  "category": "black-box",
+  "time": 4.879
+ },
+ {
   "tests": 17,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 0.291
+  "name": "com.fpms.blackbox.Fr13NotificationsBlackBoxTest",
+  "short": "Fr13NotificationsBlackBoxTest",
+  "category": "black-box",
+  "time": 7.436
  },
  {
-  "name": "com.fpms.service.SettingsServiceTest",
-  "short": "SettingsServiceTest",
+  "tests": 17,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr14AdminAccessBlackBoxTest",
+  "short": "Fr14AdminAccessBlackBoxTest",
+  "category": "black-box",
+  "time": 7.544
+ },
+ {
+  "tests": 24,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr15ManagePitchesBlackBoxTest",
+  "short": "Fr15ManagePitchesBlackBoxTest",
+  "category": "black-box",
+  "time": 9.659
+ },
+ {
+  "tests": 19,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr16ManageBookingRequestsBlackBoxTest",
+  "short": "Fr16ManageBookingRequestsBlackBoxTest",
+  "category": "black-box",
+  "time": 7.413
+ },
+ {
+  "tests": 17,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr17WorkingHoursBlackBoxTest",
+  "short": "Fr17WorkingHoursBlackBoxTest",
+  "category": "black-box",
+  "time": 5.931
+ },
+ {
+  "tests": 18,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr18BlockedTimeBlackBoxTest",
+  "short": "Fr18BlockedTimeBlackBoxTest",
+  "category": "black-box",
+  "time": 6.597
+ },
+ {
+  "tests": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr19PaymentsBlackBoxTest",
+  "short": "Fr19PaymentsBlackBoxTest",
+  "category": "black-box",
+  "time": 6.173
+ },
+ {
+  "tests": 12,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.blackbox.Fr20ReportsBlackBoxTest",
+  "short": "Fr20ReportsBlackBoxTest",
+  "category": "black-box",
+  "time": 6.407
+ },
+ {
+  "tests": 3,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.e2e.UserJourneyEndToEndTest",
+  "short": "UserJourneyEndToEndTest",
+  "category": "e2e",
+  "time": 5.486
+ },
+ {
+  "tests": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.integration.BookingEngineEdgeCaseTest",
+  "short": "BookingEngineEdgeCaseTest",
   "category": "supporting",
+  "time": 6.765
+ },
+ {
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.integration.DemoDataSeederIntegrationTest",
+  "short": "DemoDataSeederIntegrationTest",
+  "category": "supporting",
+  "time": 7.579
+ },
+ {
+  "tests": 30,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr01RegistrationWhiteBoxTest",
+  "short": "Fr01RegistrationWhiteBoxTest",
+  "category": "white-box",
+  "time": 1.198
+ },
+ {
+  "tests": 27,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr02LoginLogoutWhiteBoxTest",
+  "short": "Fr02LoginLogoutWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.262
+ },
+ {
+  "tests": 23,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr03ProfileWhiteBoxTest",
+  "short": "Fr03ProfileWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.461
+ },
+ {
   "tests": 11,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "time": 0.267
+  "name": "com.fpms.service.Fr04BrowseWhiteBoxTest",
+  "short": "Fr04BrowseWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.789
+ },
+ {
+  "tests": 24,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr05SearchFilterWhiteBoxTest",
+  "short": "Fr05SearchFilterWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.194
+ },
+ {
+  "tests": 10,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr06PitchDetailsWhiteBoxTest",
+  "short": "Fr06PitchDetailsWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.047
+ },
+ {
+  "tests": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr07ViewSlotsWhiteBoxTest",
+  "short": "Fr07ViewSlotsWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.105
+ },
+ {
+  "tests": 28,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr08CreateReservationWhiteBoxTest",
+  "short": "Fr08CreateReservationWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.2
+ },
+ {
+  "tests": 38,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr09CalculatePriceWhiteBoxTest",
+  "short": "Fr09CalculatePriceWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.258
+ },
+ {
+  "tests": 12,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr10PreventOverlapWhiteBoxTest",
+  "short": "Fr10PreventOverlapWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.068
+ },
+ {
+  "tests": 13,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr11BookingHistoryWhiteBoxTest",
+  "short": "Fr11BookingHistoryWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.077
+ },
+ {
+  "tests": 14,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr12CancelBookingWhiteBoxTest",
+  "short": "Fr12CancelBookingWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.083
+ },
+ {
+  "tests": 16,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr13NotificationsWhiteBoxTest",
+  "short": "Fr13NotificationsWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.102
+ },
+ {
+  "tests": 28,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr14AdminAccessWhiteBoxTest",
+  "short": "Fr14AdminAccessWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.233
+ },
+ {
+  "tests": 40,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr15ManagePitchesWhiteBoxTest",
+  "short": "Fr15ManagePitchesWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.406
+ },
+ {
+  "tests": 25,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr16ManageBookingsWhiteBoxTest",
+  "short": "Fr16ManageBookingsWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.215
+ },
+ {
+  "tests": 22,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr17WorkingHoursWhiteBoxTest",
+  "short": "Fr17WorkingHoursWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.135
+ },
+ {
+  "tests": 21,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr18BlockedTimeWhiteBoxTest",
+  "short": "Fr18BlockedTimeWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.103
+ },
+ {
+  "tests": 24,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr19PaymentsWhiteBoxTest",
+  "short": "Fr19PaymentsWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.12
+ },
+ {
+  "tests": 17,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.Fr20ReportsWhiteBoxTest",
+  "short": "Fr20ReportsWhiteBoxTest",
+  "category": "white-box",
+  "time": 0.091
+ },
+ {
+  "tests": 11,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "name": "com.fpms.service.SettingsServiceTest",
+  "short": "SettingsServiceTest",
+  "category": "supporting",
+  "time": 0.161
  }
 ]

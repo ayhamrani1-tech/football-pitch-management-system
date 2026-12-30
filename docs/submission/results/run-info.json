@@ -1,8 +1,14 @@
 {
  "java": "Eclipse Adoptium 21.0.12.1",
  "os": "Windows 11 10.0",
- "executed": "2026-11-06 18:57",
- "generated": "2026-11-06 19:15",
+ "database": "H2 in-memory in PostgreSQL compatibility mode is the test-profile default; Surefire records no JVM datasource override",
+ "booking_verification": {
+  "concurrent_overlaps": "passed",
+  "concurrent_facility_block": "passed",
+  "postgresql_exclusion_constraint": "passed"
+ },
+ "executed": "2026-12-26T17:20:32+00:00",
+ "generated": "2026-12-26T17:21:40+00:00",
  "coverage_available": true,
  "cucumber_available": true
 }

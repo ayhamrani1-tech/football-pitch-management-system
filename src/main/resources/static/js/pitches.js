@@ -40,6 +40,11 @@ async function load() {
         errorBox.classList.remove("hidden");
         return;
     }
+    if (params.get("duration") && !params.get("startTime")) {
+        errorBox.textContent = "Choose a start time when filtering by duration.";
+        errorBox.classList.remove("hidden");
+        return;
+    }
     history.replaceState(null, "", `?${params}`);
     results.innerHTML = loadingHtml("Checking availability...");
     try {

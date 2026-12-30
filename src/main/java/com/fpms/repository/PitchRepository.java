@@ -23,11 +23,13 @@ public interface PitchRepository extends JpaRepository<Pitch, Long> {
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 
     /**
-     * Row-level write lock on the pitch. Every booking write for a pitch takes this
-     * lock first, so concurrent requests for the same pitch are serialised and the
-     * overlap check that follows cannot race.
+     * Serialises booking creation, rescheduling and pitch-specific blocks before checking conflicts.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Pitch p where p.id = :id")
     Optional<Pitch> findByIdForUpdate(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Pitch p order by p.id")
+    List<Pitch> lockAllInIdOrder();
 }
